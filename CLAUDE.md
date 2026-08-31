@@ -1,12 +1,14 @@
 # MyTable — Contexto para Claude Code
 
-Aplicação web **local** de gestão de mesa de RPG. Roda no navegador, sem backend, sem autenticação. Dados persistem via Zustand `persist`, priorizando uma pasta local do disco (File System Access API, um JSON por mundo) com fallback automático para `localStorage` — ver [Persistência](#persistência-storejs--fsstoragejs) abaixo.
+Aplicação web **local** de gestão de mesa de RPG, sem backend, sem autenticação. Roda tanto no navegador (`npm run dev`) quanto como app desktop empacotado via Electron (`npm run dist:win`) para usuários sem conhecimento técnico. Dados persistem via Zustand `persist`, com um backend diferente conforme o ambiente — ver [Persistência](#persistência-storejs--fsstoragejs--electronstoragejs) abaixo.
 
 ## Comandos essenciais
 
 ```bash
-npm run dev      # servidor em http://localhost:5173 (strictPort — falha se a porta estiver ocupada)
-npm run build    # build de produção em dist/
+npm run dev          # servidor em http://localhost:5173 (strictPort — falha se a porta estiver ocupada)
+npm run build         # build de produção em dist/
+npm run electron:dev  # abre uma janela Electron apontando pro dev server (precisa do `npm run dev` já rodando)
+npm run dist:win       # build + gera o instalador Windows (.exe) em dist-electron/
 ```
 
 **Importante:** antes de rodar `npm run dev`, verifique se o servidor já está de pé (ex: checando a porta 5173 ou processos `node` ativos). Se já estiver rodando, não suba uma nova instância — o Vite já faz hot-reload automático a cada alteração salva, então o servidor existente já reflete as mudanças.
@@ -17,18 +19,24 @@ npm run build    # build de produção em dist/
 |--------|-----------|
 | Framework | React 18 (JSX, hooks) |
 | Build | Vite 5 |
-| Estado | Zustand 4 com `persist` middleware → pasta local (File System Access API) ou `localStorage` (key `mytable-storage`) como fallback |
+| Desktop | Electron 32 + electron-builder (instalador NSIS para Windows) |
+| Estado | Zustand 4 com `persist` middleware → pasta fixa via Node `fs` (Electron), pasta local via File System Access API (navegador), ou `localStorage` (key `mytable-storage`) como último fallback |
 | Estilos | CSS customizado em `src/index.css` — **sem framework CSS** |
 | Fontes | Cinzel / Cinzel Decorative (títulos) + Crimson Text (corpo) via Google Fonts |
 
 ## Estrutura de arquivos
 
 ```
+electron/
+  main.js                      — Processo principal: cria a BrowserWindow, registra os handlers IPC de storage
+  preload.js                   — contextBridge: expõe `window.mytable` (isElectron + storage) ao renderer
+  storage.js                   — Backend de persistência em pasta fixa (Documentos\MyTable) via Node fs/promises
 src/
   main.jsx                    — Entry point React
   App.jsx                     — Tab router (renderiza view ativa)
   store.js                    — Zustand: estado global + todas as actions CRUD
-  fsStorage.js                — Backend de persistência em pasta local (File System Access API)
+  fsStorage.js                — Backend de persistência em pasta local (File System Access API, modo navegador)
+  electronStorage.js          — Wrapper renderer-side que fala com electron/storage.js via IPC (modo desktop)
   index.css                   — Design system completo (variáveis CSS, componentes)
   components/
     Layout.jsx                — App shell: Header + Sidebar com nav por ícone
@@ -172,12 +180,26 @@ function EditXxxModal({ xxx, onSave, onClose }) {
 }
 ```
 
-## Persistência (store.js + fsStorage.js)
+## Persistência (store.js + fsStorage.js + electronStorage.js)
 
 O `storage` passado ao `persist` do zustand em `store.js` é um *dispatcher*
-(`dispatchStorage`) que, a cada leitura/escrita, decide entre dois backends:
+(`dispatchStorage`) que, a cada leitura/escrita, decide entre três backends:
 
-1. **Pasta local (preferencial)** — via File System Access API (`fsStorage.js`),
+0. **Pasta fixa via Electron (só no app desktop empacotado)** — quando
+   `window.mytable?.isElectron` está presente (setado pelo
+   `electron/preload.js`), o dispatcher usa sempre
+   `electronStorage.js` (`readAllFromElectron`/`writeAllToElectron`/
+   `deleteWorldFromElectron`), que fala por IPC com `electron/storage.js` no
+   processo principal. Esse backend grava direto em
+   `Documentos\MyTable\` usando `fs/promises` do Node — sem picker, sem
+   permissão para conceder ou perder, disponível desde o primeiro load. O
+   layout no disco é **idêntico** ao do backend de pasta local abaixo (mesmo
+   `meta.json`, `worlds/<id>/{world,entities}.json`, `images/`,
+   `attachments/`), então "copiar a pasta" continua sendo a forma de fazer
+   backup. Fora do Electron, esse branch nunca é usado — `App.jsx` também
+   pula inteiramente a tela de "conectar pasta" e `Layout.jsx` esconde o
+   indicador de status da pasta quando `isElectron()` é verdadeiro.
+1. **Pasta local (preferencial no navegador)** — via File System Access API (`fsStorage.js`),
    só em Chrome/Edge. Não há como o navegador abrir um caminho fixo sozinho
    sem nenhuma ação do usuário (restrição de segurança do próprio browser),
    então o fluxo é desenhado para pedir a permissão o mínimo possível: o
@@ -205,7 +227,7 @@ O `storage` passado ao `persist` do zustand em `store.js` é um *dispatcher*
    pastas manualmente já É a forma de gerenciar/fazer backup dos dados —
    inclusive trocar um token/mapa é só sobrescrever o arquivo correspondente
    em `images/` com o mesmo nome.
-2. **`localStorage` (fallback)** — usado sempre que não há pasta conectada,
+2. **`localStorage` (último fallback)** — usado sempre que não há pasta conectada,
    a permissão foi perdida, ou o navegador não suporta a API (Firefox/Safari).
    Mantém a app 100% funcional sem depender de nenhum recurso opcional.
    Particiona os dados em `mytable-meta` + `mytable-world-{id}` (uma chave por
@@ -247,7 +269,9 @@ persistência em pasta conectada.
 ## Importante: reset de dados
 
 Para limpar todos os dados e começar do zero:
-- **Com pasta conectada**: apague o conteúdo da pasta local conectada (ou a
+- **App desktop (Electron)**: apague o conteúdo de `Documentos\MyTable\` (ou
+  a pasta inteira) e reabra o app — na próxima leitura ela estará vazia.
+- **Com pasta conectada (navegador)**: apague o conteúdo da pasta local conectada (ou a
   pasta inteira) e recarregue a página — na próxima leitura ela estará vazia.
 - **Modo `localStorage`**: no console do browser:
   ```js

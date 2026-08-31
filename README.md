@@ -12,6 +12,7 @@
 ![React](https://img.shields.io/badge/React_18-149eca?style=flat-square&logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite_5-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![Zustand](https://img.shields.io/badge/Zustand-433e38?style=flat-square)
+![Electron](https://img.shields.io/badge/Electron_32-47848F?style=flat-square&logo=electron&logoColor=white)
 ![No Backend](https://img.shields.io/badge/backend-nenhum-orange?style=flat-square)
 
 </div>
@@ -30,6 +31,7 @@ Mapa interativo, fichas de personagens, NPCs, locais, combates e anotações de 
 ## 📑 Índice
 
 - [✨ O que é / para que serve](#-o-que-é--para-que-serve)
+- [🖥️ Instalar como aplicativo desktop (Windows)](#️-instalar-como-aplicativo-desktop-windows)
 - [⚙️ Como funciona por baixo dos panos](#️-como-funciona-por-baixo-dos-panos)
 - [📋 Pré-requisitos](#-pré-requisitos)
 - [🚀 Como rodar localmente](#-como-rodar-localmente)
@@ -58,6 +60,21 @@ MyTable é um **hub para quem narra (ou joga) uma campanha de RPG de mesa**. Em 
 
 <br>
 
+## 🖥️ Instalar como aplicativo desktop (Windows)
+
+Não precisa saber programar nem instalar Node.js para usar o MyTable — existe uma versão empacotada como aplicativo comum do Windows:
+
+1. Baixe o instalador `MyTable Setup x.y.z.exe`.
+2. Dê dois cliques nele e siga o instalador (pode escolher a pasta de instalação e se quer atalho na área de trabalho).
+3. Abra o **MyTable** pelo Menu Iniciar ou pelo atalho — sem terminal, sem navegador, sem servidor pra configurar.
+
+Nessa versão os dados são salvos **automaticamente** em `Documentos\MyTable\`, sem precisar conectar pasta nem conceder permissão — é só abrir e usar.
+
+> [!TIP]
+> Quem for compilar o instalador a partir do código-fonte: `npm run dist:win` gera `MyTable Setup x.y.z.exe` dentro de `dist-electron/` (veja [Como rodar localmente](#-como-rodar-localmente)).
+
+<br>
+
 ## ⚙️ Como funciona por baixo dos panos
 
 <table>
@@ -79,18 +96,26 @@ Nada é enviado para nenhum servidor. Você escolhe onde seus mundos ficam salvo
 </tr>
 </table>
 
-Os dados podem ser guardados de duas formas:
+Os dados podem ser guardados de três formas, dependendo de como você está usando o app:
 
 <details open>
-<summary><b>📁 1. Pasta local no disco</b> — recomendado, Chrome/Edge</summary>
+<summary><b>🖥️ 1. App desktop (Electron)</b> — automático, sem perguntar nada</summary>
 <br>
 
-Você autoriza o app a usar uma pasta (`storage/`, na raiz do projeto) e cada mundo é salvo como **arquivos JSON de verdade** nela — dá pra abrir, copiar ou fazer backup manualmente. A permissão é pedida só **uma vez**; depois disso o navegador lembra sozinho.
+Na versão instalável para Windows, cada mundo é salvo como **arquivos JSON de verdade** em `Documentos\MyTable\`, sem pedir permissão nem escolher pasta — já funciona desde a primeira abertura.
 
 </details>
 
 <details>
-<summary><b>🌐 2. Armazenamento do navegador</b> — fallback automático</summary>
+<summary><b>📁 2. Pasta local no disco</b> — no navegador, Chrome/Edge</summary>
+<br>
+
+Rodando pelo navegador, você autoriza o app a usar uma pasta (`storage/`, na raiz do projeto) e cada mundo é salvo como arquivos JSON nela — dá pra abrir, copiar ou fazer backup manualmente. A permissão é pedida só **uma vez**; depois disso o navegador lembra sozinho.
+
+</details>
+
+<details>
+<summary><b>🌐 3. Armazenamento do navegador</b> — fallback automático</summary>
 <br>
 
 Usado automaticamente em navegadores sem suporte à API de pastas (Firefox, Safari) ou se você optar por "continuar sem pasta". Os dados ficam salvos no `localStorage` do próprio navegador.
@@ -104,6 +129,9 @@ Imagens (mapas e retratos) e anexos de notas são guardados junto com o mundo co
 <br>
 
 ## 📋 Pré-requisitos
+
+> [!NOTE]
+> Isso é só para rodar/compilar o **código-fonte**. Se você só quer usar o app, baixe o instalador da seção [Instalar como aplicativo desktop](#️-instalar-como-aplicativo-desktop-windows) e ignore esta parte.
 
 - 🟢 **[Node.js](https://nodejs.org/)** versão 18 ou superior (já inclui o `npm`)
 - 🌍 Um navegador **Chromium** (Chrome ou Edge) é recomendado, para poder usar a pasta local de dados — Firefox/Safari funcionam normalmente, mas usam apenas o `localStorage`
@@ -142,9 +170,27 @@ npm run preview  # serve a build localmente para conferir
 
 </details>
 
+<details>
+<summary>🖥️ Gerar o instalador desktop (opcional)</summary>
+<br>
+
+Para empacotar o app como aplicativo Windows (o mesmo instalador descrito em [Instalar como aplicativo desktop](#️-instalar-como-aplicativo-desktop-windows)):
+
+```bash
+npm run dist:win   # build + gera MyTable Setup x.y.z.exe em dist-electron/
+```
+
+Também dá pra testar a versão desktop sem gerar instalador: rode `npm run dev` numa aba do terminal e, em outra, `npm run electron:dev` — abre uma janela Electron apontando pro servidor de desenvolvimento.
+
+</details>
+
 <br>
 
 ## 🎲 Primeiro uso
+
+**Na versão desktop (instalador):** abra o app e vá direto pro passo 2 — os dados já são salvos automaticamente, sem nenhuma tela de configuração antes.
+
+**Rodando pelo navegador (`npm run dev`):**
 
 1. **📁 Conecte uma pasta de dados** — na primeira abertura, o app pede para conectar a pasta `storage/` do projeto, garantindo que seus mundos fiquem salvos como arquivos reais no disco. Prefere não conceder a permissão? Escolha **"continuar sem pasta"** e os dados vão para o navegador.
 2. **🌍 Crie um mundo** — nome da campanha, sistema de RPG e, opcionalmente, uma imagem de mapa.
@@ -154,8 +200,16 @@ npm run preview  # serve a build localmente para conferir
 
 ## 💾 Backup e reset de dados
 
+<details open>
+<summary><b>🖥️ App desktop (Electron)</b></summary>
+<br>
+
+Seus mundos estão em `Documentos\MyTable\worlds\<id>\` — copiar essa pasta **é** o backup. Para apagar tudo, esvazie a pasta `Documentos\MyTable\` e reabra o app.
+
+</details>
+
 <details>
-<summary><b>📁 Com pasta conectada</b></summary>
+<summary><b>📁 Com pasta conectada (navegador)</b></summary>
 <br>
 
 Seus mundos estão em `storage/worlds/<id>/` dentro do projeto — copiar essa pasta **é** o backup. Para apagar tudo, esvazie a pasta `storage/` e recarregue a página.
@@ -194,7 +248,8 @@ Para o navegador "esquecer" a pasta e voltar a perguntar no próximo carregament
 |---|---|
 | ⚛️ Framework | React 18 |
 | ⚡ Build | Vite 5 |
-| 🐻 Estado | Zustand, com persistência customizada (pasta local ou `localStorage`) |
+| 🖥️ Desktop | Electron 32 + electron-builder (instalador Windows) |
+| 🐻 Estado | Zustand, com persistência customizada (pasta fixa no desktop, pasta local no navegador, ou `localStorage`) |
 | 🎨 Estilo | CSS puro — sem framework |
 
 </div>

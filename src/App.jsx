@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useStore, getDataFolderStatus, connectDataFolder, reconnectDataFolder } from './store';
+import { isElectron } from './electronStorage';
 import { Layout } from './components/Layout';
 import { MapView } from './views/MapView';
 import { PlayersView } from './views/PlayersView';
@@ -89,9 +90,12 @@ function DataFolderScreen({ title, description, actionLabel, onAction, secondary
 
 export default function App() {
   const activeWorldId = useStore((s) => s.activeWorldId);
-  const [fsStatus, setFsStatus] = useState('checking');
+  // Inside the packaged Electron build, persistence is always available
+  // (fixed folder, no picker) — skip the folder gate entirely.
+  const [fsStatus, setFsStatus] = useState(isElectron() ? 'connected' : 'checking');
 
   useEffect(() => {
+    if (isElectron()) return;
     let cancelled = false;
     getDataFolderStatus().then((status) => {
       if (cancelled) return;

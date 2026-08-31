@@ -5,6 +5,7 @@ import {
   isFsSupported, loadHandle, saveHandle, getPermissionState, requestPermission as requestFsPermission,
   readAllFromFs, writeAllToFs, deleteWorldFromFs, readWorldFolderFiles,
 } from './fsStorage';
+import { isElectron, readAllFromElectron, writeAllToElectron, deleteWorldFromElectron } from './electronStorage';
 
 const generateId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
@@ -109,13 +110,25 @@ async function getActiveFsHandle() {
 }
 
 // ---------------------------------------------------------------------------
-// Storage dispatcher passed to `persist` — prefers the connected data folder
-// (File System Access API) and falls back to the localStorage-based
-// `worldStorage` above whenever no folder is connected, permission was lost,
-// or the browser doesn't support the API at all.
+// Storage dispatcher passed to `persist`. Inside the packaged Electron build,
+// persistence always goes through the fixed-folder Node backend (no picker,
+// no permission dance) — see electronStorage.js. Otherwise (browser dev
+// server, or the build opened directly in a browser) it prefers the
+// connected data folder (File System Access API) and falls back to the
+// localStorage-based `worldStorage` above whenever no folder is connected,
+// permission was lost, or the browser doesn't support the API at all.
 // ---------------------------------------------------------------------------
 const dispatchStorage = {
   getItem: async (name) => {
+    if (isElectron()) {
+      try {
+        return await readAllFromElectron();
+      } catch (e) {
+        console.error('[MyTable] Failed to read Electron data folder, falling back to localStorage:', e);
+      }
+      return worldStorage.getItem(name);
+    }
+
     const handle = await getActiveFsHandle();
     if (handle) {
       try {
@@ -127,6 +140,17 @@ const dispatchStorage = {
     return worldStorage.getItem(name);
   },
   setItem: async (name, value) => {
+    if (isElectron()) {
+      try {
+        await writeAllToElectron(value.state);
+        return;
+      } catch (e) {
+        console.error('[MyTable] Failed to write Electron data folder, falling back to localStorage:', e);
+      }
+      worldStorage.setItem(name, value);
+      return;
+    }
+
     const handle = await getActiveFsHandle();
     if (handle) {
       try {
@@ -230,9 +254,16 @@ export const useStore = create(
       deleteWorld: (id) => {
         // Remove the world's localStorage partition immediately
         localStorage.removeItem(`mytable-world-${id}`);
-        // Best-effort: also remove the world's folder from the connected data
-        // directory, if any (no-op when no folder is connected).
-        getActiveFsHandle().then((handle) => handle && deleteWorldFromFs(handle, id));
+        // Best-effort: also remove the world's folder from disk — the fixed
+        // Electron data folder, or the connected data directory if any
+        // (no-op when neither applies).
+        if (isElectron()) {
+          deleteWorldFromElectron(id).catch((e) =>
+            console.error('[MyTable] Failed to delete world folder from disk:', e)
+          );
+        } else {
+          getActiveFsHandle().then((handle) => handle && deleteWorldFromFs(handle, id));
+        }
         set((s) => {
           const remaining = s.worlds.filter((w) => w.id !== id);
           const newActiveId = s.activeWorldId === id

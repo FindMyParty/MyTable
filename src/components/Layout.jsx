@@ -2,6 +2,7 @@ import { useStore } from '../store';
 import { useState, useRef, useEffect } from 'react';
 import { Modal, ModalBody, ModalFoot } from './Modal';
 import { isFsSupported } from '../fsStorage';
+import { isElectron } from '../electronStorage';
 
 const NAV_ITEMS = [
   { id: 'map',        icon: '🗺️',  label: 'Mapas' },
@@ -200,7 +201,7 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
         <div className="header-spacer" />
 
         <div className="header-actions">
-          {fsStatus === 'connected' && (
+          {!isElectron() && fsStatus === 'connected' && (
             <span
               className="badge"
               title="Os dados dos mundos estão sendo salvos numa pasta local do seu computador."
@@ -208,7 +209,7 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
               📁 Pasta conectada
             </span>
           )}
-          {fsStatus === 'skipped' && (
+          {!isElectron() && fsStatus === 'skipped' && (
             <button
               className="btn btn-ghost btn-sm"
               onClick={handleConnectFolder}
@@ -218,7 +219,7 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
               {isConnectingFolder ? '⏳ Conectando…' : '📁 Conectar pasta'}
             </button>
           )}
-          {fsStatus === 'unsupported' && (
+          {!isElectron() && fsStatus === 'unsupported' && (
             <span
               className="badge"
               title="Seu navegador não suporta pastas locais (File System Access API). Os dados ficam salvos apenas neste navegador."
