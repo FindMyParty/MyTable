@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build output
+dist/
+dist-ssr/
+.vite/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Env files
+.env
+.env.local
+.env.*.local
+
+# Uploaded world maps (stored as base64 in localStorage, not needed in repo)
+public/maps/
+
+# Local data folder connected via File System Access API (per-world JSON files)
+storage/
+
+# Personal campaign files
+*.excalidraw
+Saoghal*
+Shaogal*
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
