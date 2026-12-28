@@ -142,6 +142,8 @@ function NoteEditor({ note, worldLocations, worldNpcs, worldPlayers, onSave, onD
     setLinkedNpcIds(note.linkedNpcIds || []);
     setLinkedPlayerIds(note.linkedPlayerIds || []);
     setDirty(false);
+    // Only when another note opens: a sync must not wipe what is being typed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [note.id]);
 
   const handleSave = () => {

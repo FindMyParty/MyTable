@@ -68,7 +68,7 @@ const functionsEnv = (keyId, secret) => writeIfChanged('supabase/functions/.env'
 const start = () => run(`npx supabase start -x ${EXCLUDED}`, { quiet: true });
 
 // Starts the backend if needed and makes the local config match it.
-export async function ensureBackend() {
+export async function ensureBackend({ testUser = true } = {}) {
   let info = status();
   if (!info) {
     log('Iniciando o backend local (na primeira vez baixa imagens do Docker, pode demorar)…');
@@ -90,7 +90,7 @@ export async function ensureBackend() {
     `VITE_ASSETS_ORIGIN=${new URL(info.STORAGE_S3_URL).origin}`,
     '',
   ].join('\n'));
-  await ensureTestUser(info);
+  if (testUser) await ensureTestUser(info);
   return info;
 }
 

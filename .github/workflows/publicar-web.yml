@@ -1,0 +1,56 @@
+name: Publicar MyTable WEB
+
+# Database first, then functions, then the site, so a page never runs against
+# a backend older than itself. Migrations must therefore keep working with the
+# site version still online. Setup: docs/PUBLICAR.md.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'apps/portable/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-web
+  cancel-in-progress: false
+
+jobs:
+  testes:
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    needs: testes
+    # Stays off until the project is configured.
+    if: vars.SUPABASE_PROJECT_REF != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VITE_SUPABASE_URL: https://${{ vars.SUPABASE_PROJECT_REF }}.supabase.co
+      VITE_SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      VITE_GOOGLE_LOGIN: ${{ vars.GOOGLE_LOGIN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - name: Banco
+        run: |
+          npx supabase link --project-ref "$PROJECT_REF"
+          npx supabase db push --remote --yes
+      - name: Funções
+        run: npx supabase functions deploy --remote="$PROJECT_REF" --use-api --yes
+      - name: Site
+        run: |
+          npm install --global vercel@69
+          vercel pull --yes --environment=production --cwd apps/web --token "$VERCEL_TOKEN"
+          vercel build --prod --cwd apps/web --token "$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --cwd apps/web --token "$VERCEL_TOKEN"

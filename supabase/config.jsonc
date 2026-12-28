@@ -1,7 +1,7 @@
 {
   // Local backend for MyTable WEB. Only what the app uses is switched on, to
   // keep `npm run setup` light. Production settings live in the Supabase
-  // dashboard (see README → "Publicar").
+  // dashboard (see docs/PUBLICAR.md).
   "$schema": "https://supabase.com/schemas/config/v1.json",
   "project_id": "mytable",
   "api": {

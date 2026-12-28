@@ -38,7 +38,7 @@ test('moves browser worlds into a newly connected folder', async ({ page }) => {
   await createWorld(page, 'Barovia');
   const folders = () => page.evaluate(async () => {
     const worlds = await (await navigator.storage.getDirectory()).getDirectoryHandle('worlds');
-    let n = 0; for await (const _ of worlds.keys()) n++; return n;
+    return (await Array.fromAsync(worlds.keys())).length;
   });
   await expect.poll(folders).toBe(2);
   await page.reload();

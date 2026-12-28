@@ -1,0 +1,53 @@
+name: Testes
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  unidade:
+    name: Lint e unidade
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  web:
+    name: MyTable WEB e banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run setup
+      - run: npm run test:db
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=web
+        env: { E2E_ONLY: 'build:web', E2E_CHANNEL: '' }
+
+  portable:
+    name: MyTable Portable
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run build -w @mytable/portable
+      - run: npx playwright test --project=portable
+        env: { E2E_ONLY: 'portable' }

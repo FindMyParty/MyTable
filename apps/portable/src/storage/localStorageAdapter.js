@@ -39,7 +39,7 @@ export const localStorageAdapter = {
       if (migrating) localStorage.removeItem(LEGACY);
     } catch (e) {
       if (e.name === 'QuotaExceededError') {
-        throw new Error('O espaço deste navegador acabou. Conecte uma pasta de dados ou use imagens menores.');
+        throw new Error('O espaço deste navegador acabou. Conecte uma pasta de dados ou use imagens menores.', { cause: e });
       }
       throw e;
     }

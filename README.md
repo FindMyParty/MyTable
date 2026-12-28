@@ -4,16 +4,15 @@
 
 ### Sua mesa de RPG, organizada em um só lugar
 
-![Version](https://img.shields.io/badge/versão-0.5-8a5cf6?style=for-the-badge)
+![Version](https://img.shields.io/badge/versão-0.6-8a5cf6?style=for-the-badge)
 ![Made with AI](https://img.shields.io/badge/feito%20por-IA%20%F0%9F%A4%96-blueviolet?style=for-the-badge)
-![Local First](https://img.shields.io/badge/100%25-local-2ea043?style=for-the-badge)
 ![License](https://img.shields.io/badge/uso-pessoal-lightgrey?style=for-the-badge)
 
 ![React](https://img.shields.io/badge/React_18-149eca?style=flat-square&logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite_5-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![Zustand](https://img.shields.io/badge/Zustand-433e38?style=flat-square)
 ![Electron](https://img.shields.io/badge/Electron_32-47848F?style=flat-square&logo=electron&logoColor=white)
-![No Backend](https://img.shields.io/badge/backend-nenhum-orange?style=flat-square)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
 
 </div>
 
@@ -24,237 +23,117 @@
 
 <br>
 
-Mapa interativo, fichas de personagens, NPCs, locais, combates e anotações de sessão — tudo no navegador, sem servidor, sem conta, sem depender de internet.
+Mapa interativo, fichas de personagens, NPCs, locais, combates e anotações de sessão, em duas versões com os mesmos recursos:
+
+| | 🖥️ **MyTable Portable** | ☁️ **MyTable WEB** |
+|---|---|---|
+| Onde roda | No seu Windows, sem internet | Em qualquer navegador, inclusive no celular |
+| Conta | Não precisa | E-mail e senha, ou Google |
+| Onde ficam os dados | Na pasta `Documentos\MyTable` | Na nuvem, na sua conta |
+| Link para jogadores | Não | Sim |
+
+Um mundo pode ir de uma versão para a outra quando você quiser: [veja como](#-levar-um-mundo-de-uma-versão-para-a-outra).
 
 <br>
 
 ## 📑 Índice
 
-- [✨ O que é / para que serve](#-o-que-é--para-que-serve)
-- [🖥️ Instalar como aplicativo desktop (Windows)](#️-instalar-como-aplicativo-desktop-windows)
-- [⚙️ Como funciona por baixo dos panos](#️-como-funciona-por-baixo-dos-panos)
-- [📋 Pré-requisitos](#-pré-requisitos)
-- [🚀 Como rodar localmente](#-como-rodar-localmente)
-- [🎲 Primeiro uso](#-primeiro-uso)
-- [💾 Backup e reset de dados](#-backup-e-reset-de-dados)
-- [🛠️ Stack técnica](#️-stack-técnica)
+- [✨ O que dá para fazer](#-o-que-dá-para-fazer)
+- [🖥️ Usar o MyTable Portable](#️-usar-o-mytable-portable)
+- [☁️ Usar o MyTable WEB](#️-usar-o-mytable-web)
+- [🔄 Levar um mundo de uma versão para a outra](#-levar-um-mundo-de-uma-versão-para-a-outra)
+- [💾 Backup e reset](#-backup-e-reset)
+- [🚀 Desenvolver](#-desenvolver)
 
 <br>
 
-## ✨ O que é / para que serve
+## ✨ O que dá para fazer
 
-MyTable é um **hub para quem narra (ou joga) uma campanha de RPG de mesa**. Em vez de espalhar anotações entre cadernos, PDFs e planilhas, você organiza tudo por **mundo/campanha** dentro do app — e pode manter vários mundos salvos ao mesmo tempo, alternando entre eles quando quiser.
+Você organiza tudo por **mundo** (ou campanha) e alterna entre eles quando quiser.
 
 | Ícone | Aba | O que você encontra |
 |:---:|---|---|
-| 🗺️ | **Mapa** | Imagem do mundo com zoom/pan e marcadores clicáveis para cada local |
-| 🧙 | **Personagens (PJs)** | Ficha resumida: atributos, HP, CA, perícias, traços e retrato |
-| 👤 | **NPCs** | Papel, personalidade, aparência, tags e vínculo com um local — com filtros e busca |
-| 📍 | **Locais** | Organizados por região, com descrição e pontos de interesse |
-| ⚔️ | **Encontros** | Tracker de combate: iniciativa, HP, condições e turno atual |
-| 📝 | **Notas** | Anotações de sessão por categoria, com fixação, vínculos e anexos |
-| 🔮 | **Lore** | Imortais/deuses, arcos de campanha e itens mágicos |
+| 🗺️ | **Mapas** | Mapa do mundo, das regiões e das cidades, com zoom e marcadores clicáveis |
+| 🏰 | **Locais** | Organizados por região, com descrição e pontos de interesse |
+| 👥 | **NPCs** | Papel, personalidade, aparência, tags e local, com filtros e busca |
+| 🎲 | **Combates** | Iniciativa, HP, condições e turno atual |
+| ⚔️ | **PJs** | Ficha resumida: HP, CA, perícias, traços e retrato |
+| 📜 | **Notas** | Anotações por categoria, com vínculos e anexos |
+| ✨ | **Lore** | Textos do mundo em seções e subseções, com tags |
+
+<br>
+
+## 🖥️ Usar o MyTable Portable
+
+Baixe em **[Releases](https://github.com/FindMyParty/MyTable/releases)** a opção que preferir:
+
+- **`MyTable-Portable-Setup-x.y.z.exe`**: instala como um programa comum, com atalhos.
+- **`MyTable-Portable-x.y.z.exe`**: arquivo único, abre com dois cliques, sem instalar.
+
+As duas usam a mesma pasta de dados, então dá para trocar de uma para a outra. Quem já usava o MyTable 0.5 pode instalar por cima: os mundos continuam lá.
 
 > [!NOTE]
-> Não há login, conta ou nuvem: é uma aplicação **100% local**, pensada para rodar na sua própria máquina enquanto você prepara ou conduz a sessão.
+> Os arquivos não têm assinatura digital, e o Windows pode mostrar o aviso "O Windows protegeu o computador". Para abrir, clique em **Mais informações → Executar assim mesmo**.
 
 <br>
 
-## 🖥️ Instalar como aplicativo desktop (Windows)
+## ☁️ Usar o MyTable WEB
 
-Não precisa saber programar nem instalar Node.js para usar o MyTable — existe uma versão empacotada como aplicativo comum do Windows:
+1. Crie uma conta e confirme o e-mail.
+2. Crie um mundo em **+ Novo Mundo**, ou importe um em **↑ Importar**.
 
-1. Baixe o instalador `MyTable Setup x.y.z.exe`.
-2. Dê dois cliques nele e siga o instalador (pode escolher a pasta de instalação e se quer atalho na área de trabalho).
-3. Abra o **MyTable** pelo Menu Iniciar ou pelo atalho — sem terminal, sem navegador, sem servidor pra configurar.
+Tudo é salvo sozinho. O cabeçalho mostra **⚠ Não salvo** se a internet cair, e o envio é refeito quando ela voltar. Você pode usar a mesma conta em vários aparelhos; se dois editarem a mesma ficha, vale a última gravação.
 
-Nessa versão os dados são salvos **automaticamente** em `Documentos\MyTable\`, sem precisar conectar pasta nem conceder permissão — é só abrir e usar.
+**🔗 Link para jogadores.** No menu ⚙ do mundo, escolha o que mostrar, confira a prévia e publique. Quem tiver o link vê sem precisar de conta. Notas do mestre, status do plot, pontos de interesse e a marca de vilão nunca são publicados. Suas mudanças só aparecem para os jogadores quando você clicar em **Atualizar link**.
 
-> [!TIP]
-> Quem for compilar o instalador a partir do código-fonte: `npm run dist:win` gera `MyTable Setup x.y.z.exe` dentro de `dist-electron/` (veja [Como rodar localmente](#-como-rodar-localmente)).
+**Limites padrão:** 10 MB por arquivo e 500 MB por conta. Mapas e retratos são comprimidos no envio.
 
 <br>
 
-## ⚙️ Como funciona por baixo dos panos
+## 🔄 Levar um mundo de uma versão para a outra
 
-<table>
-<tr>
-<td width="50%" valign="top">
+1. Na versão de origem, abra o menu ⚙ do mundo e exporte para `.zip`.
+2. Na outra, use **↑ Importar → De arquivo .zip**.
 
-### 🔌 Sem backend
-
-Tudo roda **dentro do seu navegador**. Depois de instalado, não precisa de internet para usar.
-
-</td>
-<td width="50%" valign="top">
-
-### 🔒 Seus dados, sua máquina
-
-Nada é enviado para nenhum servidor. Você escolhe onde seus mundos ficam salvos.
-
-</td>
-</tr>
-</table>
-
-Os dados podem ser guardados de três formas, dependendo de como você está usando o app:
-
-<details open>
-<summary><b>🖥️ 1. App desktop (Electron)</b> — automático, sem perguntar nada</summary>
-<br>
-
-Na versão instalável para Windows, cada mundo é salvo como **arquivos JSON de verdade** em `Documentos\MyTable\`, sem pedir permissão nem escolher pasta — já funciona desde a primeira abertura.
-
-</details>
-
-<details>
-<summary><b>📁 2. Pasta local no disco</b> — no navegador, Chrome/Edge</summary>
-<br>
-
-Rodando pelo navegador, você autoriza o app a usar uma pasta (`storage/`, na raiz do projeto) e cada mundo é salvo como arquivos JSON nela — dá pra abrir, copiar ou fazer backup manualmente. A permissão é pedida só **uma vez**; depois disso o navegador lembra sozinho.
-
-</details>
-
-<details>
-<summary><b>🌐 3. Armazenamento do navegador</b> — fallback automático</summary>
-<br>
-
-Usado automaticamente em navegadores sem suporte à API de pastas (Firefox, Safari) ou se você optar por "continuar sem pasta". Os dados ficam salvos no `localStorage` do próprio navegador.
-
-</details>
+Vão junto mapas, retratos, anexos e vínculos. A importação cria uma **cópia independente**: as duas versões não ficam sincronizadas. Arquivos `.zip` do MyTable 0.5 também funcionam, mas a 0.5 não abre os novos.
 
 <br>
 
-Imagens (mapas e retratos) e anexos de notas são guardados junto com o mundo correspondente, e você pode **exportar/importar mundos** (como pasta ou `.zip`) para levar sua campanha para outro computador.
+## 💾 Backup e reset
+
+- **Portable:** copiar a pasta `Documentos\MyTable` é o backup. Para começar do zero, feche o app e esvazie a pasta.
+- **WEB:** em **👤 Conta → Exportar tudo**, baixe um `.zip` com todos os seus mundos. Para apagar tudo, use **Excluir conta** no mesmo menu.
 
 <br>
 
-## 📋 Pré-requisitos
+## 🚀 Desenvolver
 
-> [!NOTE]
-> Isso é só para rodar/compilar o **código-fonte**. Se você só quer usar o app, baixe o instalador da seção [Instalar como aplicativo desktop](#️-instalar-como-aplicativo-desktop-windows) e ignore esta parte.
-
-- 🟢 **[Node.js](https://nodejs.org/)** versão 18 ou superior (já inclui o `npm`)
-- 🌍 Um navegador **Chromium** (Chrome ou Edge) é recomendado, para poder usar a pasta local de dados — Firefox/Safari funcionam normalmente, mas usam apenas o `localStorage`
-
-<br>
-
-## 🚀 Como rodar localmente
+Você precisa do **[Node.js](https://nodejs.org/) 22+** e, para a versão WEB, do **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** aberto. Nenhuma conta em serviço externo é necessária.
 
 ```bash
-# 1. clone o repositório e entre na pasta
-git clone <url-do-repositório>
-cd mytable
-
-# 2. instale as dependências
-npm install
-
-# 3. suba o servidor de desenvolvimento
-npm run dev
+git clone https://github.com/FindMyParty/MyTable.git
+cd MyTable
+npm run setup      # instala, sobe o backend local e cria um usuário de teste
+npm run dev:web    # http://localhost:5174
 ```
 
-Abra **http://localhost:5173** no navegador e pronto! 🎉
+Só o Portable, sem Docker: `npm install` e `npm run dev:portable`.
 
-> [!TIP]
-> Enquanto o `npm run dev` estiver rodando, qualquer alteração de código recarrega a página sozinha (hot-reload) — não precisa reiniciar. Para parar, `Ctrl+C` no terminal.
-
-<details>
-<summary>📦 Build de produção (opcional)</summary>
-<br>
-
-Se quiser gerar uma versão otimizada e estática (por exemplo, para hospedar em algum lugar):
-
-```bash
-npm run build    # gera a pasta dist/
-npm run preview  # serve a build localmente para conferir
-```
-
-</details>
-
-<details>
-<summary>🖥️ Gerar o instalador desktop (opcional)</summary>
-<br>
-
-Para empacotar o app como aplicativo Windows (o mesmo instalador descrito em [Instalar como aplicativo desktop](#️-instalar-como-aplicativo-desktop-windows)):
-
-```bash
-npm run dist:win   # build + gera MyTable Setup x.y.z.exe em dist-electron/
-```
-
-Também dá pra testar a versão desktop sem gerar instalador: rode `npm run dev` numa aba do terminal e, em outra, `npm run electron:dev` — abre uma janela Electron apontando pro servidor de desenvolvimento.
-
-</details>
-
-<br>
-
-## 🎲 Primeiro uso
-
-**Na versão desktop (instalador):** abra o app e vá direto pro passo 2 — os dados já são salvos automaticamente, sem nenhuma tela de configuração antes.
-
-**Rodando pelo navegador (`npm run dev`):**
-
-1. **📁 Conecte uma pasta de dados** — na primeira abertura, o app pede para conectar a pasta `storage/` do projeto, garantindo que seus mundos fiquem salvos como arquivos reais no disco. Prefere não conceder a permissão? Escolha **"continuar sem pasta"** e os dados vão para o navegador.
-2. **🌍 Crie um mundo** — nome da campanha, sistema de RPG e, opcionalmente, uma imagem de mapa.
-3. **🧭 Navegue pelo menu lateral** — Mapa, Personagens, NPCs, Locais, Encontros, Notas e Lore — e comece a cadastrar sua campanha.
-
-<br>
-
-## 💾 Backup e reset de dados
-
-<details open>
-<summary><b>🖥️ App desktop (Electron)</b></summary>
-<br>
-
-Seus mundos estão em `Documentos\MyTable\worlds\<id>\` — copiar essa pasta **é** o backup. Para apagar tudo, esvazie a pasta `Documentos\MyTable\` e reabra o app.
-
-</details>
-
-<details>
-<summary><b>📁 Com pasta conectada (navegador)</b></summary>
-<br>
-
-Seus mundos estão em `storage/worlds/<id>/` dentro do projeto — copiar essa pasta **é** o backup. Para apagar tudo, esvazie a pasta `storage/` e recarregue a página.
-
-</details>
-
-<details>
-<summary><b>🌐 Sem pasta (modo navegador)</b></summary>
-<br>
-
-Abra o console do navegador (`F12`) na aba do app e rode:
-
-```js
-localStorage.removeItem('mytable-meta');
-Object.keys(localStorage).filter(k => k.startsWith('mytable-world-')).forEach(k => localStorage.removeItem(k));
-location.reload();
-```
-
-</details>
-
-<details>
-<summary><b>🔁 Esquecer a pasta conectada</b></summary>
-<br>
-
-Para o navegador "esquecer" a pasta e voltar a perguntar no próximo carregamento, apague o IndexedDB `mytable-fs` pelas DevTools (aba **Application → IndexedDB**).
-
-</details>
-
-<br>
-
-## 🛠️ Stack técnica
-
-<div align="center">
-
-| Camada | Tecnologia |
+| Comando | O que faz |
 |---|---|
-| ⚛️ Framework | React 18 |
-| ⚡ Build | Vite 5 |
-| 🖥️ Desktop | Electron 32 + electron-builder (instalador Windows) |
-| 🐻 Estado | Zustand, com persistência customizada (pasta fixa no desktop, pasta local no navegador, ou `localStorage`) |
-| 🎨 Estilo | CSS puro — sem framework |
+| `npm run dev:web` | MyTable WEB com backend local |
+| `npm run dev:portable` | MyTable Portable em janela própria |
+| `npm run dev:portable:browser` | Portable no navegador, em `http://localhost:5173` |
+| `npm run build:web` | Site, em `apps/web/dist/` |
+| `npm run build:portable` | Os dois `.exe`, em `apps/portable/release/` (no Windows) |
+| `npm run lint` · `npm test` | Lint · testes de unidade |
+| `npm run test:db` · `npm run test:e2e` | Banco e permissões · navegador e Electron |
+| `npm run db:reset` · `npm run db:stop` | Recria · desliga o backend local |
 
-</div>
+Antes de `test:e2e`, rode `npm run build -w @mytable/portable` e feche o `dev:web`, que usa a mesma porta.
 
-Detalhes de arquitetura para quem for mexer no código estão em **[CLAUDE.md](CLAUDE.md)**.
+- **Publicar, fazer backup do servidor e lançar versões:** [docs/PUBLICAR.md](docs/PUBLICAR.md)
+- **Arquitetura e convenções do código:** [CLAUDE.md](CLAUDE.md)
 
 <br>
 

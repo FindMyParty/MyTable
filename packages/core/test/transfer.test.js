@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import JSZip from 'jszip';
 import {
-  configure, inlineAssets, useStore, entitiesOfWorld, emptyEntities, importFromZip, importFromDriver, ENTITY_KEYS,
+  configure, inlineAssets, useStore, entitiesOfWorld, emptyEntities, importFromZip, ENTITY_KEYS,
 } from '../src/index.js';
 import { packWorlds } from '../src/transfer/index.js';
 

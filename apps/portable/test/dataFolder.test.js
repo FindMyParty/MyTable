@@ -73,7 +73,9 @@ describe('data folder', () => {
 
   it('refuses paths outside the data folder', async () => {
     const driver = createFileDriver(tmp);
-    for (const bad of ['../x', 'worlds/../../x', 'C:/Windows/x', '..\\x', '.', '']) {
+    // Backslashes and drive letters only mean something on Windows.
+    const windows = process.platform === 'win32' ? ['C:/Windows/x', '..\\x'] : [];
+    for (const bad of ['../x', 'worlds/../../x', '/etc/x', '.', '', ...windows]) {
       expect(() => driver.remove(bad), bad).toThrow(/fora da pasta/);
     }
   });

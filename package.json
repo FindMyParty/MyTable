@@ -16,15 +16,23 @@
     "dev:portable:browser": "npm run dev:browser -w @mytable/portable",
     "build:web": "npm run build -w @mytable/web",
     "build:portable": "npm run dist -w @mytable/portable",
+    "lint": "eslint .",
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.js",
     "test:e2e": "playwright test",
     "db:reset": "node scripts/db-reset.mjs",
-    "db:stop": "supabase stop"
+    "db:stop": "supabase stop",
+    "db:backup": "node scripts/backup.mjs backup",
+    "db:restore": "node scripts/backup.mjs restore"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@supabase/supabase-js": "^2.121.0",
+    "aws4fetch": "^1.0.20",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "supabase": "^3.8.0",
     "vitest": "^3.2.4"
   }

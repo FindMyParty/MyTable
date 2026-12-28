@@ -320,6 +320,8 @@ export function LoreView() {
       setSearch('');
     }
     clearPendingLoreEntryId();
+    // Only on arrival: later changes to the entries must not move the user.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingLoreEntryId, clearPendingLoreEntryId]);
 
   const breadcrumbPath = getPath(currentSectionId, worldSections);

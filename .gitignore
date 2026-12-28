@@ -44,3 +44,10 @@ Thumbs.db
 # Test output
 test-results/
 playwright-report/
+
+# Vercel build output and links
+.vercel/
+
+# Production backups: accounts and private files, never to be committed
+/backups/
+.env.backup
