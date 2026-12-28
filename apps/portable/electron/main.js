@@ -60,6 +60,8 @@ function createWindow() {
     width: 1280,
     height: 800,
     autoHideMenuBar: true,
+    // Packaged, the window takes the icon of the .exe.
+    ...(!app.isPackaged && { icon: path.join(__dirname, '../build/icon.ico') }),
     webPreferences: {
       preload: preloadPath,
       contextIsolation: true,

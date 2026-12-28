@@ -19,6 +19,7 @@ npm run test:db              # RLS, RPCs e Edge Functions no backend local
 npm run test:e2e             # Playwright nos dois apps
 npm run build:web            # apps/web/dist
 npm run build:portable       # instalador e .exe sem instalação em apps/portable/release
+npm run icons                # refaz os ícones dos dois apps a partir de packages/core/icon.svg
 npm run db:reset             # recria o banco LOCAL a partir das migrations
 ```
 
