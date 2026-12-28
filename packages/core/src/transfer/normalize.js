@@ -19,7 +19,9 @@ export function sanitizeWorld(world, entities) {
   for (const { arrayKey, field } of IMAGE_SPECS) clean[arrayKey] = clean[arrayKey].map((e) => cleanFile(e, field));
   clean.notes = clean.notes.map((n) => ({ ...n, attachments: list(n.attachments).map((a) => cleanFile(a, 'dataUrl')) }));
   clean.locations = clean.locations.map((l) => ({ ...l, pointsOfInterest: list(l.pointsOfInterest) }));
-  clean.encounters = clean.encounters.map((e) => ({ ...e, combatants: list(e.combatants) }));
+  const withHp = (e) => ({ ...e, hp: { current: 0, max: 0, temp: 0, ...(isObject(e.hp) && e.hp) } });
+  clean.players = clean.players.map(withHp).map((p) => ('traits' in p && !isObject(p.traits) ? { ...p, traits: {} } : p));
+  clean.encounters = clean.encounters.map((e) => ({ ...e, combatants: list(e.combatants).map(withHp) }));
   return { world: cleanFile(world, 'mapImage'), entities: clean };
 }
 

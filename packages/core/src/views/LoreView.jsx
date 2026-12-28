@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../store';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { PanelLayout } from '../components/PanelLayout';
 
 const SUGGESTED_TAGS = ['Passado do mundo', 'Objeto/Item', 'Lenda Urbana Regional'];
 
@@ -366,7 +367,7 @@ export function LoreView() {
   };
 
   return (
-    <div className="panel-layout">
+    <PanelLayout detailOpen={!!selectedEntry} onBack={() => setSelectedEntryId(null)}>
       <div className="panel-list" style={{ width: '320px' }}>
         <div className="section-header">
           <span className="section-title">Lore</span>
@@ -486,6 +487,6 @@ export function LoreView() {
           onClose={() => setEditingEntry(null)}
         />
       )}
-    </div>
+    </PanelLayout>
   );
 }

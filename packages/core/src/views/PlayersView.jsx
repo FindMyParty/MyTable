@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../store';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { PanelLayout } from '../components/PanelLayout';
 import { AssetImage, fileInputHandler } from '../assets';
 
 function HpBar({ current, max }) {
@@ -146,79 +147,79 @@ function PlayerDetail({ player, notes, onEdit, onDelete, onHpChange, onGoToNote 
       {/* Character traits */}
       <div className="detail-section">
         <div className="detail-section-title">Personalidade</div>
-        {player.traits.personality && (
+        {player.traits?.personality && (
           <div className="info-row">
             <span className="info-key">Características</span>
-            <span className="info-val">{player.traits.personality}</span>
+            <span className="info-val">{player.traits?.personality}</span>
           </div>
         )}
-        {player.traits.adventureReason && (
+        {player.traits?.adventureReason && (
           <div className="info-row">
             <span className="info-key">Como virou aventureiro</span>
-            <span className="info-val">{player.traits.adventureReason}</span>
+            <span className="info-val">{player.traits?.adventureReason}</span>
           </div>
         )}
-        {player.traits.motivation && (
+        {player.traits?.motivation && (
           <div className="info-row">
             <span className="info-key">O que o motiva</span>
-            <span className="info-val">{player.traits.motivation}</span>
+            <span className="info-val">{player.traits?.motivation}</span>
           </div>
         )}
-        {player.traits.fears && (
+        {player.traits?.fears && (
           <div className="info-row">
             <span className="info-key">O que mais teme</span>
-            <span className="info-val">{player.traits.fears}</span>
+            <span className="info-val">{player.traits?.fears}</span>
           </div>
         )}
-        {player.traits.goals && (
+        {player.traits?.goals && (
           <div className="info-row">
             <span className="info-key">Objetivo</span>
-            <span className="info-val">{player.traits.goals}</span>
+            <span className="info-val">{player.traits?.goals}</span>
           </div>
         )}
-        {player.traits.selfView && (
+        {player.traits?.selfView && (
           <div className="info-row">
             <span className="info-key">Se enxerga como</span>
-            <span className="info-val">{player.traits.selfView}</span>
+            <span className="info-val">{player.traits?.selfView}</span>
           </div>
         )}
-        {player.traits.moralCode && (
+        {player.traits?.moralCode && (
           <div className="info-row">
             <span className="info-key">Os fins justificam os meios?</span>
-            <span className="info-val">{player.traits.moralCode}</span>
+            <span className="info-val">{player.traits?.moralCode}</span>
           </div>
         )}
-        {player.traits.secret && (
+        {player.traits?.secret && (
           <div className="info-row">
             <span className="info-key">Segredo</span>
-            <span className="info-val" style={{ color: 'var(--gold)', fontStyle: 'italic' }}>{player.traits.secret}</span>
+            <span className="info-val" style={{ color: 'var(--gold)', fontStyle: 'italic' }}>{player.traits?.secret}</span>
           </div>
         )}
-        {player.traits.faith && (
+        {player.traits?.faith && (
           <div className="info-row">
             <span className="info-key">Fé</span>
-            <span className="info-val">{player.traits.faith}</span>
+            <span className="info-val">{player.traits?.faith}</span>
           </div>
         )}
-        {player.traits.bonds && (
+        {player.traits?.bonds && (
           <div className="info-row">
             <span className="info-key">Vínculos</span>
-            <span className="info-val">{player.traits.bonds}</span>
+            <span className="info-val">{player.traits?.bonds}</span>
           </div>
         )}
-        {player.traits.flaws && (
+        {player.traits?.flaws && (
           <div className="info-row">
             <span className="info-key">Defeitos</span>
-            <span className="info-val" style={{ color: 'var(--crimson-lt)' }}>{player.traits.flaws}</span>
+            <span className="info-val" style={{ color: 'var(--crimson-lt)' }}>{player.traits?.flaws}</span>
           </div>
         )}
       </div>
 
       {/* Backstory */}
-      {player.traits.backstory && (
+      {player.traits?.backstory && (
         <div className="detail-section">
           <div className="detail-section-title">História</div>
-          <p style={{ fontSize: '0.92rem', lineHeight: 1.7, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{player.traits.backstory}</p>
+          <p style={{ fontSize: '0.92rem', lineHeight: 1.7, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{player.traits?.backstory}</p>
         </div>
       )}
 
@@ -467,7 +468,7 @@ export function PlayersView() {
   };
 
   return (
-    <div className="panel-layout">
+    <PanelLayout detailOpen={!!selected} onBack={() => setSelectedId(null)}>
       <div className="panel-list">
         <div className="section-header">
           <span className="section-title">Personagens</span>
@@ -513,6 +514,6 @@ export function PlayersView() {
           onClose={() => setEditingPlayer(null)}
         />
       )}
-    </div>
+    </PanelLayout>
   );
 }

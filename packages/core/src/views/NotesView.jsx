@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../store';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { PanelLayout } from '../components/PanelLayout';
 import { AssetImage, AttachmentLink, fileInputHandler, isImageAttachment } from '../assets';
 
 const CATEGORIES = [
@@ -162,13 +163,13 @@ function NoteEditor({ note, worldLocations, worldNpcs, worldPlayers, onSave, onD
       <div style={{
         display: 'flex', alignItems: 'center', gap: '10px',
         padding: '10px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)',
-        flexShrink: 0,
+        flexShrink: 0, flexWrap: 'wrap',
       }}>
         <input
           value={title}
           onChange={(e) => { setTitle(e.target.value); setDirty(true); }}
           style={{
-            flex: 1, background: 'transparent', border: 'none', outline: 'none',
+            flex: '1 1 160px', minWidth: 0, background: 'transparent', border: 'none', outline: 'none',
             fontFamily: 'var(--font-head)', fontSize: '1.1rem', color: 'var(--text)',
           }}
           placeholder="Título da nota..."
@@ -208,17 +209,16 @@ function NoteEditor({ note, worldLocations, worldNpcs, worldPlayers, onSave, onD
       </div>
 
       {/* Editor body */}
-      <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
+      <div className="note-editor-body">
         <textarea
           className="note-editor"
           value={content}
           onChange={(e) => { setContent(e.target.value); setDirty(true); }}
-          style={{ flex: 1, height: '100%', borderRadius: 0, border: 'none', resize: 'none', borderRight: '1px solid var(--border)' }}
           placeholder="Escreva sua nota aqui...
 
 Suporte básico a **negrito** e marcadores. Use esta área para anotações de sessão, informações de mundo, segredos de personagens, ou qualquer coisa que precise lembrar durante o jogo."
         />
-        <div style={{ width: '220px', flexShrink: 0, overflowY: 'auto', padding: '12px' }}>
+        <div className="note-editor-side">
           <LinkPicker
             label="Locais" icon="🏰"
             options={worldLocations.map((l) => ({ id: l.id, name: l.name }))}
@@ -417,7 +417,7 @@ export function NotesView() {
   };
 
   return (
-    <div className="panel-layout">
+    <PanelLayout detailOpen={!!selected} onBack={() => setSelectedId(null)}>
       {/* Left panel: notes list */}
       <div className="panel-list" style={{ width: '300px' }}>
         <div className="section-header">
@@ -546,6 +546,6 @@ export function NotesView() {
           </ModalFoot>
         </Modal>
       )}
-    </div>
+    </PanelLayout>
   );
 }

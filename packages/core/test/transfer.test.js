@@ -53,6 +53,16 @@ describe('import / export', () => {
     expect(withoutIds(useStore.getState())).toEqual(withoutIds(onlyW1()));
   });
 
+  it('completes records the screens could not display', async () => {
+    await importFromZip(await zipOf({
+      'world.json': { id: 'w', name: 'Parcial' },
+      'entities.json': { players: [{ id: 'p', name: 'Sem ficha', traits: 'texto' }], encounters: [{ id: 'e', name: 'E', combatants: [{ id: 'c', name: 'C' }] }] },
+    }));
+    const { players, encounters } = useStore.getState();
+    expect(players[0]).toMatchObject({ hp: { current: 0, max: 0 }, traits: {} });
+    expect(encounters[0].combatants[0].hp.max).toBe(0);
+  });
+
   it('writes the Portable folder layout', async () => {
     const zip = await JSZip.loadAsync(await packFixture());
     const folder = path.join(FIXTURES, 'v0.5.0-folder/worlds', W1);

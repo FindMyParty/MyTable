@@ -154,17 +154,18 @@ export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
     <div className="app-shell">
       {/* ── Header ─────────────────────────────────────────────────── */}
       <header className="app-header">
-        <span className="app-logo">⚔ MyTable</span>
+        <span className="app-logo">⚔<span className="hide-narrow"> MyTable</span></span>
 
         {worlds.length > 0 && (
           <div className="world-selector">
-            <span style={{
+            <span className="hide-narrow" style={{
               color: 'var(--text-muted)', fontSize: '0.8rem',
               fontFamily: 'var(--font-head)', letterSpacing: '0.1em', textTransform: 'uppercase',
             }}>
               Mundo:
             </span>
             <select
+              aria-label="Mundo"
               value={activeWorldId || ''}
               onChange={(e) => setActiveWorldId(e.target.value)}
             >
@@ -233,9 +234,11 @@ export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
             <button
               className="btn btn-ghost btn-sm"
               onClick={() => setShowImportMenu(v => !v)}
+              aria-label="Importar"
+              title="Importar mundo"
               disabled={isImporting}
             >
-              {isImporting ? '⏳ Importando…' : '↑ Importar'}
+              {isImporting ? '⏳' : '↑'} <span className="hide-narrow">{isImporting ? 'Importando…' : 'Importar'}</span>
             </button>
             {showImportMenu && (
               <div className="world-dropdown">
@@ -256,8 +259,8 @@ export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
               </div>
             )}
           </div>
-          <button className="btn btn-ghost btn-sm" onClick={() => setShowNewWorld(true)}>
-            + Novo Mundo
+          <button className="btn btn-ghost btn-sm" onClick={() => setShowNewWorld(true)} aria-label="+ Novo Mundo" title="Novo mundo">
+            + <span className="hide-narrow">Novo Mundo</span>
           </button>
         </div>
       </header>

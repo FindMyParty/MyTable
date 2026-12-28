@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Component, Suspense, lazy, useEffect } from 'react';
 import { useStore } from './store';
 import { getPersistence, useSaveStatus } from './services';
 import { Layout } from './components/Layout';
@@ -16,14 +16,40 @@ const loaders = {
 };
 const views = Object.fromEntries(Object.entries(loaders).map(([tab, load]) => [tab, lazy(load)]));
 
+// A broken record (or, on the web, a tab whose code was replaced by a newer
+// release) must not take the whole application down with it.
+class ViewBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() { return { failed: true }; }
+
+  componentDidCatch(error) { console.error('[MyTable] A screen failed:', error); }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="panel-empty" style={{ gap: '16px' }}>
+        <span className="empty-icon" style={{ fontSize: '2.5rem' }}>⚠</span>
+        <span>Esta tela encontrou um problema. As outras abas continuam funcionando.</span>
+        <button className="btn btn-primary btn-sm" onClick={() => window.location.reload()}>Recarregar</button>
+      </div>
+    );
+  }
+}
+
 function ActiveView() {
   const activeTab = useStore((s) => s.activeTab);
+  const activeWorldId = useStore((s) => s.activeWorldId);
   const View = views[activeTab] || views.map;
   useEffect(() => {
     const t = setTimeout(() => Object.values(loaders).forEach((load) => load().catch(() => {})), 1500);
     return () => clearTimeout(t);
   }, []);
-  return <Suspense fallback={null}><View /></Suspense>;
+  return (
+    <ViewBoundary key={`${activeTab}:${activeWorldId}`}>
+      <Suspense fallback={null}><View /></Suspense>
+    </ViewBoundary>
+  );
 }
 
 function NoWorldScreen() {

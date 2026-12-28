@@ -3,6 +3,7 @@ import { useStore } from '../store';
 import { MapCanvas } from '../components/MapCanvas';
 import { MapPicker } from '../components/MapPicker';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { PanelLayout } from '../components/PanelLayout';
 import { AssetImage, fileInputHandler } from '../assets';
 
 const TYPE_ICONS = {
@@ -626,6 +627,7 @@ export function LocationsView() {
   const worldLoreEntries = loreEntries.filter(e => e.worldId === activeWorldId);
   const worldNotes     = notes.filter(n => n.worldId === activeWorldId);
 
+  const [showMap, setShowMap] = useState(false); // narrow screens: map instead of list
   const [selectedId,      setSelectedId]      = useState(null);
 
   // Arriving from another view (e.g. "ver local" on a note linked to it).
@@ -782,12 +784,13 @@ export function LocationsView() {
   ) : null;
 
   return (
-    <div className="panel-layout">
+    <PanelLayout detailOpen={!!selected || showMap} onBack={() => { setSelectedId(null); setShowMap(false); }}>
       {/* ── Left: accordion list ── */}
       <div className="panel-list" style={{ width: '300px' }}>
         <div className="section-header">
           <span className="section-title">Locais</span>
           <div style={{ display: 'flex', gap: '6px' }}>
+            <button className="btn btn-ghost btn-sm narrow-only" onClick={() => setShowMap(true)}>🗺️ Mapa</button>
             <button className="btn btn-ghost btn-sm" onClick={() => setEditingRegion({})}>+ Região</button>
             <button className="btn btn-primary btn-sm" onClick={() => handleAddLocation('', '')}>+ Local</button>
           </div>
@@ -921,6 +924,6 @@ export function LocationsView() {
       {showAddPOI && (
         <AddPOIModal onSave={handleAddPOI} onClose={() => setShowAddPOI(false)} />
       )}
-    </div>
+    </PanelLayout>
   );
 }

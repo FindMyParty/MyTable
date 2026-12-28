@@ -1,6 +1,10 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { useAssetUrl } from '../assets';
 
+const MIN_ZOOM = 0.05;
+const MAX_ZOOM = 8;
+const DRAG_THRESHOLD = 5; // px
+
 function PinMarker({ pin, selected, onSelect, zoom, panMode }) {
   return (
     <div
@@ -42,68 +46,88 @@ export function MapCanvas({
   const imageRef     = useRef(null);
   const mapUrl       = useAssetUrl(mapSrc);
 
-  const [pan,       setPan]       = useState({ x: 0, y: 0 });
-  const [zoom,      setZoom]      = useState(1);
-  const [dragging,  setDragging]  = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [panMode,   setPanMode]   = useState(false);
+  // Position and scale change together (zooming keeps the point under the
+  // cursor still), so they live in a single value.
+  const [{ x, y, zoom }, setView] = useState({ x: 0, y: 0, zoom: 1 });
+  const [dragging, setDragging] = useState(false);
+  const [panMode,  setPanMode]  = useState(false);
+  const pointers  = useRef(new Map()); // active fingers / mouse button → last position
   const dragMoved = useRef(false);
 
   // Reset view when map source changes
-  useEffect(() => {
-    setPan({ x: 0, y: 0 });
-    setZoom(1);
-  }, [mapSrc]);
+  useEffect(() => { setView({ x: 0, y: 0, zoom: 1 }); }, [mapSrc]);
 
   const fitToContainer = useCallback(() => {
     const img       = imageRef.current;
     const container = containerRef.current;
     if (!img || !container) return;
-    const scaleX = container.clientWidth  / img.naturalWidth;
-    const scaleY = container.clientHeight / img.naturalHeight;
-    const scale  = Math.min(scaleX, scaleY, 1);
-    setZoom(scale);
-    setPan({ x: (container.clientWidth - img.naturalWidth * scale) / 2, y: 10 });
+    const scale = Math.min(container.clientWidth / img.naturalWidth, container.clientHeight / img.naturalHeight, 1);
+    setView({ x: (container.clientWidth - img.naturalWidth * scale) / 2, y: 10, zoom: scale });
   }, []);
 
-  const handleMouseDown = useCallback((e) => {
-    if (e.button !== 0) return;
-    if (addingPin && !panMode) return;
-    dragMoved.current = false;
-    setDragging(true);
-    setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
-  }, [addingPin, panMode, pan]);
+  // Scales around a point given in page coordinates (default: the center).
+  const zoomBy = useCallback((factor, clientX, clientY) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const mx = clientX === undefined ? rect.width / 2 : clientX - rect.left;
+    const my = clientY === undefined ? rect.height / 2 : clientY - rect.top;
+    setView((v) => {
+      const next = Math.min(Math.max(v.zoom * factor, MIN_ZOOM), MAX_ZOOM);
+      const k = next / v.zoom;
+      return { x: mx - (mx - v.x) * k, y: my - (my - v.y) * k, zoom: next };
+    });
+  }, []);
 
-  const handleMouseMove = useCallback((e) => {
-    if (!dragging) return;
-    dragMoved.current = true;
-    setPan({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y });
-  }, [dragging, dragStart]);
+  // One pointer drags the map, two pinch it. A press that barely moves stays
+  // a click, so taps with a shaky finger still select pins.
+  const handlePointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('.map-controls')) return;
+    if (pointers.current.size === 0) dragMoved.current = false;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY });
+  };
 
-  const handleMouseUp = useCallback(() => setDragging(false), []);
+  const handlePointerMove = (e) => {
+    const all = pointers.current;
+    const p = all.get(e.pointerId);
+    if (!p) return;
+    if (!dragMoved.current) {
+      if (all.size === 1 && Math.hypot(e.clientX - p.startX, e.clientY - p.startY) < DRAG_THRESHOLD) return;
+      dragMoved.current = true;
+      setDragging(true);
+      // Only now: capturing earlier would steal the click from the pins.
+      for (const id of all.keys()) containerRef.current.setPointerCapture(id);
+    }
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    if (all.size === 1) {
+      setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
+    } else if (all.size === 2) {
+      const other = [...all].find(([id]) => id !== e.pointerId)[1];
+      const before = Math.hypot(p.x - other.x, p.y - other.y);
+      const after = Math.hypot(e.clientX - other.x, e.clientY - other.y);
+      setView((v) => ({ ...v, x: v.x + dx / 2, y: v.y + dy / 2 }));
+      if (before > 0) zoomBy(after / before, (e.clientX + other.x) / 2, (e.clientY + other.y) / 2);
+    }
+    p.x = e.clientX;
+    p.y = e.clientY;
+  };
 
-  const handleWheel = useCallback((e) => {
-    e.preventDefault();
-    const container = containerRef.current;
-    if (!container) return;
-    const rect   = container.getBoundingClientRect();
-    const mx     = e.clientX - rect.left;
-    const my     = e.clientY - rect.top;
-    const factor = e.deltaY > 0 ? 0.85 : 1.15;
-    const newZoom = Math.min(Math.max(zoom * factor, 0.15), 8);
-    setPan(p => ({
-      x: mx - (mx - p.x) * (newZoom / zoom),
-      y: my - (my - p.y) * (newZoom / zoom),
-    }));
-    setZoom(newZoom);
-  }, [zoom]);
+  const handlePointerEnd = (e) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size === 0) setDragging(false);
+  };
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el) return undefined;
+    const handleWheel = (e) => {
+      e.preventDefault();
+      zoomBy(e.deltaY > 0 ? 0.85 : 1.15, e.clientX, e.clientY);
+    };
     el.addEventListener('wheel', handleWheel, { passive: false });
     return () => el.removeEventListener('wheel', handleWheel);
-  }, [handleWheel]);
+  }, [zoomBy]);
 
   // Container click: place pin (addingPin mode) or deselect
   const handleContainerClick = useCallback((e) => {
@@ -130,17 +154,18 @@ export function MapCanvas({
     <div
       ref={containerRef}
       className={`map-container${dragging ? ' grabbing' : ''}${addingPin && !panMode ? ' adding' : ''}`}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      onPointerLeave={handlePointerEnd}
       onClick={handleContainerClick}
     >
       {mapSrc ? (
         <div
           className="map-content"
           style={{
-            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            transform: `translate(${x}px, ${y}px) scale(${zoom})`,
             transformOrigin: '0 0',
           }}
         >
@@ -213,12 +238,12 @@ export function MapCanvas({
         )}
         <button
           className="map-ctrl-btn"
-          onClick={() => setZoom(z => Math.min(z * 1.2, 8))}
+          onClick={() => zoomBy(1.2)}
           title="Zoom +"
         >+</button>
         <button
           className="map-ctrl-btn"
-          onClick={() => setZoom(z => Math.max(z * 0.8, 0.15))}
+          onClick={() => zoomBy(0.8)}
           title="Zoom −"
         >−</button>
         <button className="map-ctrl-btn" onClick={fitToContainer} title="Resetar vista">⊙</button>

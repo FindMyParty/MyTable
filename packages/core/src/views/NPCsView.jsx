@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../store';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { PanelLayout } from '../components/PanelLayout';
 import { AssetImage, fileInputHandler } from '../assets';
 
 const ALL_TAGS = ['aliado', 'vilão', 'neutro', 'inimigo', 'cultista', 'autoridade', 'comerciante', 'lore'];
@@ -457,7 +458,7 @@ export function NPCsView() {
   };
 
   return (
-    <div className="panel-layout">
+    <PanelLayout detailOpen={!!selected} onBack={() => setSelectedId(null)}>
       <div className="panel-list" style={{ width: '340px' }}>
         <div className="section-header">
           <span className="section-title">NPCs <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>({filtered.length})</span></span>
@@ -559,6 +560,6 @@ export function NPCsView() {
           onClose={() => setEditingNPC(null)}
         />
       )}
-    </div>
+    </PanelLayout>
   );
 }

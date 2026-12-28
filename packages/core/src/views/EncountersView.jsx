@@ -3,6 +3,7 @@ import { useStore } from '../store';
 import { MapCanvas } from '../components/MapCanvas';
 import { MapPicker } from '../components/MapPicker';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { PanelLayout } from '../components/PanelLayout';
 
 const CONDITIONS = [
   'Amedrontado', 'Agarrado', 'Atordoado', 'Caído', 'Cego', 'Encantado',
@@ -60,7 +61,7 @@ function CombatantRow({ combatant, isCurrentTurn, onHpChange, onToggleCondition,
       <div className="combatant-init">{combatant.initiative}</div>
       <span style={{ fontSize: '0.9rem', flexShrink: 0 }}>{COMBATANT_ICONS[combatant.type]}</span>
 
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div className="combatant-main" style={{ flex: 1, minWidth: 0 }}>
         <div className={`combatant-name combatant-type-${combatant.type}`} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {combatant.name}
           {combatant.ac > 0 && (
@@ -283,7 +284,7 @@ function EncounterTracker({ encounter, players, npcs, onBack }) {
           <span className="section-title">{encounter.name}</span>
           <span className={`status-badge status-${encounter.status}`}>{encounter.status}</span>
         </div>
-        <div style={{ display: 'flex', gap: '6px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
           <button className="btn btn-ghost btn-sm" onClick={rollAllInitiatives}>🎲 Rolar Iniciativa</button>
           <button className="btn btn-primary btn-sm" onClick={() => setShowAddCombatant(true)}>+ Combatente</button>
           {encounter.status !== 'active' && (
@@ -370,7 +371,7 @@ function EncounterCard({ encounter, location, region, onClick }) {
         <div style={{ fontFamily: 'var(--font-head)', fontSize: '0.95rem', color: 'var(--text)' }}>
           {encounter.name}
         </div>
-        <span className={`status-badge status-${encounter.status}`}>{encounter.status}</span>
+        <span className={`status-badge status-${encounter.status}`} style={{ marginRight: '24px' }}>{encounter.status}</span>
       </div>
       <div style={{ display: 'flex', gap: '10px', fontSize: '0.8rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
         {location && (
@@ -480,6 +481,7 @@ export function EncountersView() {
   const worldNPCs       = npcs.filter(n => n.worldId === activeWorldId);
   const world           = worlds.find(w => w.id === activeWorldId);
 
+  const [showMap, setShowMap] = useState(false); // narrow screens: map instead of list
   const [activeEncounterId, setActiveEncounterId] = useState(null);
   const [showNewEncounter,  setShowNewEncounter]  = useState(false);
   const [filterStatus,      setFilterStatus]      = useState('');
@@ -551,12 +553,15 @@ export function EncountersView() {
   }
 
   return (
-    <div className="panel-layout">
+    <PanelLayout detailOpen={showMap} onBack={() => setShowMap(false)}>
       {/* ── Left: encounter list ── */}
       <div className="panel-list" style={{ width: '380px' }}>
         <div className="section-header">
           <span className="section-title">Encontros</span>
-          <button className="btn btn-primary btn-sm" onClick={() => setShowNewEncounter(true)}>+ Novo</button>
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <button className="btn btn-ghost btn-sm narrow-only" onClick={() => setShowMap(true)}>🗺️ Mapa</button>
+            <button className="btn btn-primary btn-sm" onClick={() => setShowNewEncounter(true)}>+ Novo</button>
+          </div>
         </div>
 
         <div className="filter-pills">
@@ -622,6 +627,6 @@ export function EncountersView() {
           onClose={() => setShowNewEncounter(false)}
         />
       )}
-    </div>
+    </PanelLayout>
   );
 }
