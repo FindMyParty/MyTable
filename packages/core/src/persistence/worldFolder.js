@@ -41,7 +41,7 @@ async function readJson(driver, path) {
 
 // Applies `fn(value, { sub, base, ext, mime, kind })` to every binary field,
 // returning copies. The single description of where a world's files live.
-async function mapFiles(world, entities, fn) {
+export async function mapFiles(world, entities, fn) {
   const mapImage = (item, field, base) => (
     item[field] ? fn(item[field], { sub: 'images', base, kind: field === 'portrait' ? 'portrait' : 'map' }) : item[field]
   );
@@ -74,6 +74,7 @@ async function mapFiles(world, entities, fn) {
 // unrelated save doesn't rewrite multi-MB images.
 export async function writeWorld(driver, dir, world, entities, { codec = dataUrlCodec, written = new Map() } = {}) {
   const expected = { images: new Set(), attachments: new Set() };
+  const prefix = dir ? `${dir}/` : '';
 
   const out = await mapFiles(world, entities, async (value, { sub, base, ext }) => {
     if (value.startsWith(FILE_REF_PREFIX)) {
@@ -83,7 +84,7 @@ export async function writeWorld(driver, dir, world, entities, { codec = dataUrl
     if (!codec.isStored(value)) return value;
     const extension = ext || extFromMime(codec.mimeOf(value));
     const name = extension ? `${base}.${extension}` : base;
-    const path = `${dir}/${sub}/${name}`;
+    const path = `${prefix}${sub}/${name}`;
     if (written.get(path) !== value) {
       const bytes = await codec.toBytes(value);
       if (!bytes) return value;
@@ -94,14 +95,14 @@ export async function writeWorld(driver, dir, world, entities, { codec = dataUrl
     return FILE_REF_PREFIX + name;
   });
 
-  await driver.write(`${dir}/world.json`, json(out.world));
-  await driver.write(`${dir}/entities.json`, json(out.entities));
+  await driver.write(`${prefix}world.json`, json(out.world));
+  await driver.write(`${prefix}entities.json`, json(out.entities));
 
   // Last, once nothing on disk points at them anymore.
   for (const sub of ['images', 'attachments']) {
-    for (const { name, isDirectory } of await driver.list(`${dir}/${sub}`)) {
+    for (const { name, isDirectory } of await driver.list(`${prefix}${sub}`)) {
       if (isDirectory || expected[sub].has(name)) continue;
-      const path = `${dir}/${sub}/${name}`;
+      const path = `${prefix}${sub}/${name}`;
       await driver.remove(path);
       written.delete(path);
     }

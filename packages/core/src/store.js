@@ -1,44 +1,10 @@
 import { create } from 'zustand';
 import { ENTITY_KEYS } from './schema.js';
-import { readWorld } from './persistence/worldFolder.js';
 
 // Persistence is not configured here: persistence/engine.js watches this store
 // and saves what changed through the backend each app plugs in (services.js).
 
 const generateId = () => crypto.randomUUID();
-
-// Shared by importWorld (.zip) and importWorldFromFolder — creates a fresh
-// world from an imported {world, entities} pair, remapping the old worldId
-// to a new one and resolving name conflicts against the current worlds.
-function applyImportedWorld(set, get, importedWorld, importedEntities) {
-  const oldWorldId = importedWorld.id;
-  const newWorldId = generateId();
-
-  // Remap every reference to the old worldId → new worldId in entity data
-  const remapped = JSON.parse(
-    JSON.stringify(importedEntities).replace(
-      new RegExp(oldWorldId.replace(/[-]/g, '\\-'), 'g'),
-      newWorldId
-    )
-  );
-
-  // Resolve name conflict
-  const s = get();
-  let worldName = importedWorld.name;
-  if (s.worlds.some(w => w.name === worldName)) {
-    worldName = `${worldName} (importado)`;
-  }
-
-  const newWorld = { ...importedWorld, id: newWorldId, name: worldName };
-
-  set((state) => ({
-    worlds: [...state.worlds, newWorld],
-    ...Object.fromEntries(
-      ENTITY_KEYS.map(k => [k, [...state[k], ...(remapped[k] || [])]])
-    ),
-    activeWorldId: newWorldId,
-  }));
-}
 
 // ---------------------------------------------------------------------------
 // Store
@@ -106,79 +72,6 @@ export const useStore = create((set, get) => ({
         ),
       };
     });
-  },
-
-  // ── Export / Import ─────────────────────────────────────────────────
-  exportWorld: async (worldId) => {
-    const s = get();
-    const world = s.worlds.find(w => w.id === worldId);
-    if (!world) throw new Error('Mundo não encontrado.');
-
-    const { default: JSZip } = await import('jszip');
-    const zip = new JSZip();
-
-    const entities = Object.fromEntries(
-      ENTITY_KEYS.map(k => [k, s[k].filter(e => e.worldId === worldId)])
-    );
-
-    zip.file('world.json', JSON.stringify(
-      { world, exportedAt: new Date().toISOString(), version: 1 },
-      null, 2
-    ));
-    zip.file('entities.json', JSON.stringify(entities, null, 2));
-
-    const blob = await zip.generateAsync({
-      type: 'blob',
-      compression: 'DEFLATE',
-      compressionOptions: { level: 6 },
-    });
-
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const safeName = world.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    a.download = `mytable-${safeName}.zip`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  },
-
-  importWorld: async (file) => {
-    const { default: JSZip } = await import('jszip');
-
-    let zip;
-    try {
-      zip = await JSZip.loadAsync(file);
-    } catch {
-      throw new Error('Arquivo ZIP inválido ou corrompido.');
-    }
-
-    const worldFile = zip.file('world.json');
-    const entitiesFile = zip.file('entities.json');
-    if (!worldFile || !entitiesFile) {
-      throw new Error(
-        'Arquivo inválido: não é um export do MyTable (world.json ou entities.json ausente).'
-      );
-    }
-
-    const { world: importedWorld } = JSON.parse(await worldFile.async('string'));
-    const importedEntities = JSON.parse(await entitiesFile.async('string'));
-
-    applyImportedWorld(set, get, importedWorld, importedEntities);
-  },
-
-  importWorldFromFolder: async (driver) => {
-    let importedWorld, importedEntities;
-    try {
-      ({ world: importedWorld, entities: importedEntities } = await readWorld(driver, ''));
-    } catch {
-      throw new Error(
-        'Pasta inválida: não contém world.json e entities.json (não é uma pasta de mundo do MyTable).'
-      );
-    }
-
-    applyImportedWorld(set, get, importedWorld, importedEntities);
   },
 
   // ── Region CRUD ─────────────────────────────────────────────────────

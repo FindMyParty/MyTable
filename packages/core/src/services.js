@@ -12,6 +12,8 @@ import { useStore } from './store.js';
 //     peekUrl(ref)    → url | null synchronous, when already available
 //     getUrl(ref)     → url        usable as <img src>
 //     getBlob(ref)    → Blob
+//     codec           → how worldFolder.js turns references into files
+//     limits          → { maxFileBytes, compressible(blob, kind) }, optional
 // ---------------------------------------------------------------------------
 
 // status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'

@@ -1,6 +1,7 @@
 import { useStore } from '../store';
 import { useState, useRef, useEffect } from 'react';
 import { Modal, ModalBody, ModalFoot } from './Modal';
+import { exportAllWorlds, exportWorld, importFromDriver, importFromZip } from '../transfer';
 import { getPersistence, notify, useNotice, useSaveStatus } from '../services';
 
 const NAV_ITEMS = [
@@ -44,7 +45,7 @@ export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
   const {
     worlds, activeWorldId, activeTab,
     setActiveWorldId, setActiveTab,
-    addWorld, deleteWorld, exportWorld, importWorld, importWorldFromFolder,
+    addWorld, deleteWorld,
   } = useStore();
 
   // Import dropdown (arquivo .zip vs pasta)
@@ -104,11 +105,11 @@ export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
     setShowNewWorld(false);
   };
 
-  const handleExport = async () => {
+  const runExport = async (job) => {
     setShowWorldMenu(false);
     setIsExporting(true);
     try {
-      await exportWorld(activeWorldId);
+      await job();
     } catch (err) {
       notify(err.message || 'Erro ao exportar mundo.');
     } finally {
@@ -126,7 +127,7 @@ export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
     if (!file) return;
     setIsImporting(true);
     try {
-      await importWorld(file);
+      await importFromZip(file);
     } catch (err) {
       notify(err.message || 'Erro ao importar mundo.');
     } finally {
@@ -139,7 +140,7 @@ export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
     setShowImportMenu(false);
     setIsImporting(true);
     try {
-      await importWorldFromFolder(await pickFolder());
+      await importFromDriver(await pickFolder());
     } catch (err) {
       if (err?.name !== 'AbortError') {
         notify(err.message || 'Erro ao importar mundo da pasta.');
@@ -188,10 +189,17 @@ export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
                 <div className="world-dropdown">
                   <button
                     className="world-dropdown-item"
-                    onClick={handleExport}
+                    onClick={() => runExport(() => exportWorld(activeWorldId))}
                     disabled={isExporting}
                   >
                     <span>📤</span> Exportar Mundo
+                  </button>
+                  <button
+                    className="world-dropdown-item"
+                    onClick={() => runExport(exportAllWorlds)}
+                    disabled={isExporting}
+                  >
+                    <span>🗄</span> Exportar tudo (backup)
                   </button>
                   {worldMenuExtra?.(() => setShowWorldMenu(false))}
                   <div className="world-dropdown-sep" />
