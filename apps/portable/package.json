@@ -1,0 +1,59 @@
+{
+  "name": "@mytable/portable",
+  "productName": "MyTable Portable",
+  "version": "0.6.0",
+  "description": "MyTable Portable — gestão de mesa de RPG, 100% local",
+  "author": "FindMyParty",
+  "private": true,
+  "main": "dist/main.cjs",
+  "scripts": {
+    "dev": "concurrently -k -s first -n vite,electron \"npm:dev:browser\" \"npm:dev:electron\"",
+    "dev:browser": "vite",
+    "dev:electron": "npm run build:main && wait-on tcp:localhost:5173 && cross-env MYTABLE_DEV_SERVER_URL=http://localhost:5173 electron .",
+    "build:main": "esbuild electron/main.js electron/preload.js --bundle --platform=node --format=cjs --target=node20 --external:electron --outdir=dist --out-extension:.js=.cjs",
+    "build": "vite build && npm run build:main",
+    "dist": "npm run build && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "@mytable/core": "*",
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "electron": "32.3.3",
+    "electron-builder": "25.1.8",
+    "esbuild": "^0.21.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^5.4.2",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.mytable.app",
+    "productName": "MyTable Portable",
+    "electronVersion": "32.3.3",
+    "npmRebuild": false,
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "MyTable-Portable-Setup-${version}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "portable": {
+      "artifactName": "MyTable-Portable-${version}.${ext}",
+      "unpackDirName": true
+    }
+  }
+}

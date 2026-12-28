@@ -1,45 +1,40 @@
 {
-  "name": "mytable",
-  "version": "0.5.0",
+  "name": "mytable-monorepo",
   "private": true,
-  "main": "electron/main.js",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "electron:dev": "cross-env MYTABLE_DEV_SERVER_URL=http://localhost:5173 electron .",
-    "dist:win": "vite build && electron-builder --win"
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
   },
-  "dependencies": {
-    "jszip": "^3.10.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "zustand": "^4.5.2"
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev:web": "node scripts/dev-web.mjs",
+    "dev:portable": "npm run dev -w @mytable/portable",
+    "dev:portable:browser": "npm run dev:browser -w @mytable/portable",
+    "build:web": "npm run build -w @mytable/web",
+    "build:portable": "npm run dist -w @mytable/portable",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:db": "vitest run --config vitest.db.config.js",
+    "test:e2e": "playwright test",
+    "icons": "node scripts/icons.mjs",
+    "db:reset": "node scripts/db-reset.mjs",
+    "db:stop": "supabase stop",
+    "db:backup": "node scripts/backup.mjs backup",
+    "db:restore": "node scripts/backup.mjs restore"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.1",
-    "cross-env": "^7.0.3",
-    "electron": "^32.3.3",
-    "electron-builder": "^25.1.8",
-    "vite": "^5.4.2"
-  },
-  "build": {
-    "appId": "com.mytable.app",
-    "productName": "MyTable",
-    "files": [
-      "dist/**/*",
-      "electron/**/*"
-    ],
-    "directories": {
-      "output": "dist-electron"
-    },
-    "win": {
-      "target": "nsis"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
-    }
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "aws4fetch": "^1.0.20",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "supabase": "^3.8.0",
+    "vitest": "^3.2.4"
   }
 }

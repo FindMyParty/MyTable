@@ -1,0 +1,36 @@
+name: Publicar MyTable Portable
+
+# git tag portable-v0.6.0 && git push origin portable-v0.6.0
+on:
+  push:
+    tags: ['portable-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - name: Conferir a versão
+        shell: bash
+        run: |
+          version="$(node -p "require('./apps/portable/package.json').version")"
+          test "$GITHUB_REF_NAME" = "portable-v$version" || {
+            echo "::error::A tag é $GITHUB_REF_NAME, mas apps/portable/package.json está em $version."; exit 1; }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:portable
+      - run: npx playwright test --project=portable
+        env: { E2E_ONLY: 'portable' }
+      - name: Criar a release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" apps/portable/release/MyTable-Portable-*.exe \
+            --title "MyTable Portable ${GITHUB_REF_NAME#portable-v}" --generate-notes
