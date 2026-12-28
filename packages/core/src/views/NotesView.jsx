@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../store';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { AssetImage, AttachmentLink, fileInputHandler, isImageAttachment } from '../assets';
 
 const CATEGORIES = [
   { id: 'world',    label: 'Mundo',   icon: '🌍' },
@@ -73,20 +74,10 @@ function LinkPicker({ label, icon, options, selectedIds, onToggle }) {
   );
 }
 
-function isImageAttachment(att) {
-  return (att.mime || '').startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(att.name || '');
-}
-
 function AttachmentsEditor({ attachments, onAdd, onRemove }) {
-  const handleFiles = (e) => {
-    const files = Array.from(e.target.files || []);
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (ev) => onAdd({ name: file.name, mime: file.type, dataUrl: ev.target.result });
-      reader.readAsDataURL(file);
-    });
-    e.target.value = '';
-  };
+  const handleFiles = fileInputHandler('attachment', (ref, file) => (
+    onAdd({ name: file.name, mime: file.type, dataUrl: ref })
+  ));
 
   return (
     <div>
@@ -98,16 +89,16 @@ function AttachmentsEditor({ attachments, onAdd, onRemove }) {
           <div key={att.id} style={{
             position: 'relative', width: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px',
           }}>
-            <a href={att.dataUrl} target="_blank" rel="noopener noreferrer" title={att.name}>
+            <AttachmentLink attachment={att}>
               {isImageAttachment(att) ? (
-                <img src={att.dataUrl} style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }} />
+                <AssetImage assetRef={att.dataUrl} style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }} />
               ) : (
                 <div style={{
                   width: 56, height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: '1.5rem', borderRadius: 'var(--radius)', border: '1px solid var(--border)', background: 'var(--bg-dark)',
                 }}>📄</div>
               )}
-            </a>
+            </AttachmentLink>
             <span style={{ fontSize: '0.65rem', color: 'var(--text-faint)', maxWidth: 64, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {att.name}
             </span>
@@ -337,16 +328,13 @@ function NotePreview({ note, worldLocations, worldNpcs, worldPlayers, onGoToLoca
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
               {attachments.map((att) => (
-                <a
+                <AttachmentLink
                   key={att.id}
-                  href={att.dataUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={att.name}
+                  attachment={att}
                   style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', width: 84, textDecoration: 'none' }}
                 >
                   {isImageAttachment(att) ? (
-                    <img src={att.dataUrl} style={{ width: 84, height: 84, objectFit: 'cover', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }} />
+                    <AssetImage assetRef={att.dataUrl} style={{ width: 84, height: 84, objectFit: 'cover', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }} />
                   ) : (
                     <div style={{
                       width: 84, height: 84, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -356,7 +344,7 @@ function NotePreview({ note, worldLocations, worldNpcs, worldPlayers, onGoToLoca
                   <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', maxWidth: 84, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {att.name}
                   </span>
-                </a>
+                </AttachmentLink>
               ))}
             </div>
           </div>

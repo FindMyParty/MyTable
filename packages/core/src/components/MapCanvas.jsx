@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
+import { useAssetUrl } from '../assets';
 
 function PinMarker({ pin, selected, onSelect, zoom, panMode }) {
   return (
@@ -17,7 +18,7 @@ function PinMarker({ pin, selected, onSelect, zoom, panMode }) {
 }
 
 // Props:
-//   mapSrc        — string (data URL or '')
+//   mapSrc        — string (image reference or '')
 //   pins          — Array<{ id, mapX, mapY, type, name, icon, pinType: 'location'|'encounter' }>
 //   selectedId    — string | null
 //   onPinSelect   — (id: string | null) => void  (null = clicked empty map)
@@ -39,6 +40,7 @@ export function MapCanvas({
 }) {
   const containerRef = useRef(null);
   const imageRef     = useRef(null);
+  const mapUrl       = useAssetUrl(mapSrc);
 
   const [pan,       setPan]       = useState({ x: 0, y: 0 });
   const [zoom,      setZoom]      = useState(1);
@@ -142,15 +144,17 @@ export function MapCanvas({
             transformOrigin: '0 0',
           }}
         >
-          <img
-            ref={imageRef}
-            src={mapSrc}
-            className="map-image"
-            onLoad={fitToContainer}
-            draggable={false}
-          />
+          {mapUrl && (
+            <img
+              ref={imageRef}
+              src={mapUrl}
+              className="map-image"
+              onLoad={fitToContainer}
+              draggable={false}
+            />
+          )}
           <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-            {pins.map(pin => (
+            {mapUrl && pins.map(pin => (
               <div key={pin.id} style={{ pointerEvents: 'all' }}>
                 <PinMarker
                   pin={pin}
@@ -184,7 +188,7 @@ export function MapCanvas({
                 />
               </label>
               <p style={{ fontSize: '0.8rem', textAlign: 'center', maxWidth: 300 }}>
-                Carregue uma imagem PNG ou JPG do mapa do mundo. Ela será salva localmente.
+                Carregue uma imagem PNG ou JPG do mapa.
               </p>
             </>
           )}

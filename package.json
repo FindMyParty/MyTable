@@ -1,6 +1,7 @@
 {
   "name": "mytable-monorepo",
   "private": true,
+  "type": "module",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -12,9 +13,11 @@
     "dev:portable": "npm run dev -w @mytable/portable",
     "dev:portable:browser": "npm run dev:browser -w @mytable/portable",
     "build:portable": "npm run dist -w @mytable/portable",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "vitest": "^3.2.4"
   }
 }

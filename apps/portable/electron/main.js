@@ -1,7 +1,7 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createStorageBackend } from './storage.js';
+import { createFileDriver } from './files.js';
 
 // Keep the 0.5.0 profile folder despite the new product name, so upgrades
 // don't start from an empty profile. It also makes the installed and the
@@ -29,7 +29,9 @@ process.on('unhandledRejection', (err) => logToFile('unhandledRejection', err));
 // "copy the folder" still works as a backup story (see CLAUDE.md).
 const baseDir = testDir ? path.join(testDir, 'data') : path.join(app.getPath('documents'), 'MyTable');
 logToFile('baseDir =', baseDir);
-const storage = createStorageBackend(baseDir);
+const files = createFileDriver(baseDir);
+
+const CLOSE_TIMEOUT_MS = 10000;
 
 function createWindow() {
   const preloadPath = path.join(__dirname, 'preload.cjs');
@@ -44,6 +46,15 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
     },
+  });
+
+  saveBeforeClosing(win);
+
+  // Never open app-controlled content in a second window; web links go to the
+  // user's browser.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
   });
 
   win.webContents.on('preload-error', (_event, preloadPathArg, error) => {
@@ -69,31 +80,51 @@ function createWindow() {
   }
 }
 
-ipcMain.handle('mytable:storage:readAll', async () => {
+// The renderer saves a moment after each edit; closing right away would drop
+// the last ones. Hold the window until it confirms everything is on disk.
+function saveBeforeClosing(win) {
+  let state = 'open'; // → 'saving' → 'done'
+
+  win.on('close', (event) => {
+    if (state === 'done' || win.webContents.isCrashed()) return;
+    event.preventDefault();
+    if (state === 'saving') return;
+    state = 'saving';
+
+    const finish = (saved) => {
+      clearTimeout(timer);
+      ipcMain.removeListener('mytable:ready-to-close', onReply);
+      if (win.isDestroyed()) return;
+      if (!saved) {
+        logToFile('close: pending changes could not be saved');
+        const choice = dialog.showMessageBoxSync(win, {
+          type: 'warning',
+          title: 'MyTable Portable',
+          message: 'Não foi possível salvar as últimas alterações.',
+          detail: `Verifique se há espaço em disco e se a pasta de dados está acessível:\n${baseDir}`,
+          buttons: ['Voltar ao MyTable', 'Fechar sem salvar'],
+          defaultId: 0,
+          cancelId: 0,
+        });
+        if (choice === 0) { state = 'open'; return; }
+      }
+      state = 'done';
+      win.close();
+    };
+    const onReply = (reply, ok) => { if (reply.sender === win.webContents) finish(ok); };
+    const timer = setTimeout(() => finish(false), CLOSE_TIMEOUT_MS);
+    ipcMain.on('mytable:ready-to-close', onReply);
+    win.webContents.send('mytable:before-close');
+  });
+}
+
+const FILE_OPS = new Set(['readText', 'readBytes', 'write', 'list', 'remove']);
+ipcMain.handle('mytable:files', async (_event, op, ...args) => {
+  if (!FILE_OPS.has(op)) throw new Error(`Operação desconhecida: ${op}`);
   try {
-    const result = await storage.readAll();
-    logToFile('readAll ok, worlds =', result.state.worlds.length);
-    return result;
+    return await files[op](...args);
   } catch (err) {
-    logToFile('readAll FAILED', err);
-    throw err;
-  }
-});
-ipcMain.handle('mytable:storage:writeAll', async (_event, state) => {
-  try {
-    await storage.writeAll(state);
-    logToFile('writeAll ok, worlds =', (state.worlds || []).length);
-  } catch (err) {
-    logToFile('writeAll FAILED', err);
-    throw err;
-  }
-});
-ipcMain.handle('mytable:storage:deleteWorld', async (_event, worldId) => {
-  try {
-    await storage.deleteWorld(worldId);
-    logToFile('deleteWorld ok', worldId);
-  } catch (err) {
-    logToFile('deleteWorld FAILED', err);
+    logToFile(op, args[0], 'FAILED', err);
     throw err;
   }
 });

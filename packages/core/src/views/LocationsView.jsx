@@ -3,6 +3,7 @@ import { useStore } from '../store';
 import { MapCanvas } from '../components/MapCanvas';
 import { MapPicker } from '../components/MapPicker';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { AssetImage, fileInputHandler } from '../assets';
 
 const TYPE_ICONS = {
   cidade: '🏙️', vila: '🏘️', floresta: '🌲', montanha: '⛰️',
@@ -304,7 +305,7 @@ function LocationDetail({ location, region, npcs, loreEntries, notes, onEdit, on
                   background: 'var(--bg-dark)', border: '1px solid var(--border)',
                 }}>
                   <div className="portrait" style={{ width: 30, height: 30, fontSize: '1rem', flexShrink: 0 }}>
-                    {npc.portrait ? <img src={npc.portrait} style={{ width: '100%', height: '100%', borderRadius: 'var(--radius)', objectFit: 'cover' }} />
+                    {npc.portrait ? <AssetImage assetRef={npc.portrait} style={{ width: '100%', height: '100%', borderRadius: 'var(--radius)', objectFit: 'cover' }} />
                       : npc.isVillain ? '💀' : '👤'}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -396,14 +397,7 @@ function EditLocationModal({ location, regions, worldLocations, worldMapSrc, onS
   const set    = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const setMap = (patch) => setForm(f => ({ ...f, ...patch }));
 
-  const handleCityMapUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => set('mapImage', ev.target.result);
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
+  const handleCityMapUpload = fileInputHandler('map', (ref) => set('mapImage', ref));
 
   const cityOptions = worldLocations.filter(l =>
     (l.type === 'cidade' || l.type === 'vila') &&
@@ -563,14 +557,7 @@ function EditRegionModal({ region, onSave, onClose }) {
   });
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => set('mapImage', ev.target.result);
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
+  const handleImageUpload = fileInputHandler('map', (ref) => set('mapImage', ref));
 
   return (
     <Modal title={isNew ? 'Nova Região' : `Editar: ${region.name}`} onClose={onClose} size="sm">

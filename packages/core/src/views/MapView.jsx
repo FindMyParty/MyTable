@@ -3,6 +3,7 @@ import { useStore } from '../store';
 import { MapCanvas } from '../components/MapCanvas';
 import { MapPicker } from '../components/MapPicker';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { AssetImage, storeFile } from '../assets';
 
 const LOCATION_TYPES = [
   'cidade', 'vila', 'floresta', 'montanha', 'dungeon', 'fenomeno',
@@ -124,7 +125,7 @@ function LocationSidePanel({ location, regions, npcs, loreEntries, onClose, onEd
                 background: 'var(--bg-dark)', marginBottom: '4px',
               }}>
                 <div className="portrait" style={{ width: 28, height: 28, fontSize: '0.9rem', flexShrink: 0 }}>
-                  {npc.portrait ? <img src={npc.portrait} style={{ width: '100%', height: '100%', borderRadius: 'var(--radius)', objectFit: 'cover' }} />
+                  {npc.portrait ? <AssetImage assetRef={npc.portrait} style={{ width: '100%', height: '100%', borderRadius: 'var(--radius)', objectFit: 'cover' }} />
                     : npc.isVillain ? '💀' : '👤'}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -611,19 +612,11 @@ export function MapView() {
     setEditingLocation(null);
   };
 
-  const handleImageUpload = (file) => {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      if (mapMode === 'world') {
-        updateWorld(activeWorldId, { mapImage: ev.target.result });
-      } else if (activeCity) {
-        updateLocation(activeCityId, { mapImage: ev.target.result });
-      } else {
-        updateRegion(activeRegionId, { mapImage: ev.target.result });
-      }
-    };
-    reader.readAsDataURL(file);
-  };
+  const handleImageUpload = (file) => storeFile(file, 'map', (mapImage) => {
+    if (mapMode === 'world') updateWorld(activeWorldId, { mapImage });
+    else if (activeCity) updateLocation(activeCityId, { mapImage });
+    else updateRegion(activeRegionId, { mapImage });
+  });
 
   // Controls injected into the MapCanvas overlay
   const extraControls = mapSrc ? (

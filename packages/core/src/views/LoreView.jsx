@@ -329,7 +329,7 @@ export function LoreView() {
   const searchTerms = normalizeSearch(search).split(/\s+/).filter(Boolean);
   const searchResults = searching
     ? worldEntries.filter((e) => {
-        const haystack = normalizeSearch([e.title, e.content, ...(e.tags || [])].join('   '));
+        const haystack = normalizeSearch([e.title, e.content, ...(e.tags || [])].join(' \u0000 '));
         return searchTerms.every((term) => haystack.includes(term));
       })
     : [];

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../store';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { AssetImage, fileInputHandler } from '../assets';
 
 function HpBar({ current, max }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (current / max) * 100)) : 0;
@@ -18,7 +19,7 @@ function PlayerCard({ player, onClick }) {
     <div className="card clickable" onClick={onClick}>
       <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
         <div className="portrait" style={{ width: 56, height: 56, fontSize: '1.6rem' }}>
-          {player.portrait ? <img src={player.portrait} style={{ width: '100%', height: '100%', borderRadius: 'var(--radius)' }} /> : '⚔️'}
+          {player.portrait ? <AssetImage assetRef={player.portrait} style={{ width: '100%', height: '100%', borderRadius: 'var(--radius)' }} /> : '⚔️'}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: 'var(--font-head)', fontSize: '1rem', color: 'var(--gold)', marginBottom: '2px' }}>
@@ -252,14 +253,7 @@ function EditPlayerModal({ player, onSave, onClose }) {
   const setTrait = (k, v) => setForm((f) => ({ ...f, traits: { ...f.traits, [k]: v } }));
   const setHp = (k, v) => setForm((f) => ({ ...f, hp: { ...f.hp, [k]: Number(v) } }));
 
-  const handlePortraitUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => set('portrait', ev.target.result);
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
+  const handlePortraitUpload = fileInputHandler('portrait', (ref) => set('portrait', ref));
 
   const [tab, setTab] = useState('basic');
 
@@ -340,7 +334,7 @@ function EditPlayerModal({ player, onSave, onClose }) {
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 {form.portrait ? (
                   <>
-                    <img src={form.portrait} style={{ width: 44, height: 44, borderRadius: 'var(--radius)', objectFit: 'cover' }} />
+                    <AssetImage assetRef={form.portrait} style={{ width: 44, height: 44, borderRadius: 'var(--radius)', objectFit: 'cover' }} />
                     <label className="btn btn-ghost btn-sm" style={{ cursor: 'pointer' }}>
                       🔄 Trocar
                       <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handlePortraitUpload} />

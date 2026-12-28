@@ -933,3 +933,8 @@ h4, h5, h6 { font-family: var(--font-head); letter-spacing: 0.03em; }
   font-size: 2rem;
   flex-shrink: 0;
 }
+
+/* ─── Attachments & save status ─────────────────────── */
+.attachment-link { background: none; border: none; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.save-status { white-space: nowrap; }
+.save-status-error { color: var(--crimson-lt); border: 1px solid var(--crimson-lt); background: transparent; cursor: pointer; }

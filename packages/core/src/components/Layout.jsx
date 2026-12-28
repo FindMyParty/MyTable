@@ -1,8 +1,7 @@
 import { useStore } from '../store';
 import { useState, useRef, useEffect } from 'react';
 import { Modal, ModalBody, ModalFoot } from './Modal';
-import { isFsSupported } from '../fsStorage';
-import { isElectron } from '../electronStorage';
+import { getPersistence, notify, useNotice, useSaveStatus } from '../services';
 
 const NAV_ITEMS = [
   { id: 'map',        icon: '🗺️',  label: 'Mapas' },
@@ -16,7 +15,32 @@ const NAV_ITEMS = [
   { id: 'lore',       icon: '✨',  label: 'Lore' },
 ];
 
-export function Layout({ children, fsStatus, onConnectFolder }) {
+function SaveStatus() {
+  const { status, error } = useSaveStatus();
+  // Local saves take milliseconds — don't flicker the header on every edit.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (status !== 'saving') { setSlow(false); return; }
+    const t = setTimeout(() => setSlow(true), 400);
+    return () => clearTimeout(t);
+  }, [status]);
+
+  if (status === 'error') {
+    return (
+      <button
+        className="badge save-status save-status-error"
+        onClick={() => getPersistence().flush()}
+        title={`${error?.message || 'Falha ao salvar.'} Clique para tentar agora.`}
+      >
+        ⚠ Não salvo
+      </button>
+    );
+  }
+  if (slow) return <span className="badge save-status">Salvando…</span>;
+  return null;
+}
+
+export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
   const {
     worlds, activeWorldId, activeTab,
     setActiveWorldId, setActiveTab,
@@ -26,7 +50,6 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
   // Import dropdown (arquivo .zip vs pasta)
   const [showImportMenu, setShowImportMenu] = useState(false);
   const importMenuRef = useRef(null);
-  const [isConnectingFolder, setIsConnectingFolder] = useState(false);
 
   // New world
   const [showNewWorld, setShowNewWorld] = useState(false);
@@ -43,7 +66,7 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
   // Import
   const importInputRef = useRef(null);
   const [isImporting, setIsImporting] = useState(false);
-  const [importError, setImportError] = useState('');
+  const notice = useNotice((s) => s.message);
 
   // Export
   const [isExporting, setIsExporting] = useState(false);
@@ -87,7 +110,7 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
     try {
       await exportWorld(activeWorldId);
     } catch (err) {
-      setImportError(err.message || 'Erro ao exportar mundo.');
+      notify(err.message || 'Erro ao exportar mundo.');
     } finally {
       setIsExporting(false);
     }
@@ -102,11 +125,10 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
     const file = e.target.files?.[0];
     if (!file) return;
     setIsImporting(true);
-    setImportError('');
     try {
       await importWorld(file);
     } catch (err) {
-      setImportError(err.message || 'Erro ao importar mundo.');
+      notify(err.message || 'Erro ao importar mundo.');
     } finally {
       setIsImporting(false);
       e.target.value = '';
@@ -116,28 +138,14 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
   const handleImportFromFolder = async () => {
     setShowImportMenu(false);
     setIsImporting(true);
-    setImportError('');
     try {
-      const folderHandle = await window.showDirectoryPicker();
-      await importWorldFromFolder(folderHandle);
+      await importWorldFromFolder(await pickFolder());
     } catch (err) {
       if (err?.name !== 'AbortError') {
-        setImportError(err.message || 'Erro ao importar mundo da pasta.');
+        notify(err.message || 'Erro ao importar mundo da pasta.');
       }
     } finally {
       setIsImporting(false);
-    }
-  };
-
-  const handleConnectFolder = async () => {
-    setIsConnectingFolder(true);
-    setImportError('');
-    try {
-      await onConnectFolder();
-    } catch (err) {
-      setImportError(err.message || 'Não foi possível conectar a pasta.');
-    } finally {
-      setIsConnectingFolder(false);
     }
   };
 
@@ -185,6 +193,7 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
                   >
                     <span>📤</span> Exportar Mundo
                   </button>
+                  {worldMenuExtra?.(() => setShowWorldMenu(false))}
                   <div className="world-dropdown-sep" />
                   <button
                     className="world-dropdown-item world-dropdown-danger"
@@ -201,32 +210,8 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
         <div className="header-spacer" />
 
         <div className="header-actions">
-          {!isElectron() && fsStatus === 'connected' && (
-            <span
-              className="badge"
-              title="Os dados dos mundos estão sendo salvos numa pasta local do seu computador."
-            >
-              📁 Pasta conectada
-            </span>
-          )}
-          {!isElectron() && fsStatus === 'skipped' && (
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={handleConnectFolder}
-              disabled={isConnectingFolder}
-              title="Conectar uma pasta local para salvar os mundos como arquivos"
-            >
-              {isConnectingFolder ? '⏳ Conectando…' : '📁 Conectar pasta'}
-            </button>
-          )}
-          {!isElectron() && fsStatus === 'unsupported' && (
-            <span
-              className="badge"
-              title="Seu navegador não suporta pastas locais (File System Access API). Os dados ficam salvos apenas neste navegador."
-            >
-              💾 Só neste navegador
-            </span>
-          )}
+          <SaveStatus />
+          {headerExtra}
 
           {/* Hidden file input for import */}
           <input
@@ -252,7 +237,7 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
                 >
                   <span>🗜</span> De arquivo .zip
                 </button>
-                {isFsSupported() && (
+                {pickFolder && (
                   <button
                     className="world-dropdown-item"
                     onClick={handleImportFromFolder}
@@ -348,14 +333,14 @@ export function Layout({ children, fsStatus, onConnectFolder }) {
         </Modal>
       )}
 
-      {/* ── Modal: Erro de Import/Export ─────────────────────────────── */}
-      {importError && (
-        <Modal title="Erro" onClose={() => setImportError('')} size="sm">
+      {/* ── Modal: Aviso ─────────────────────────────────────────────── */}
+      {notice && (
+        <Modal title="Aviso" onClose={() => notify('')} size="sm">
           <ModalBody>
-            <p style={{ color: 'var(--crimson-lt)', lineHeight: 1.7 }}>{importError}</p>
+            <p style={{ color: 'var(--crimson-lt)', lineHeight: 1.7 }}>{notice}</p>
           </ModalBody>
           <ModalFoot>
-            <button className="btn btn-ghost" onClick={() => setImportError('')}>Fechar</button>
+            <button className="btn btn-ghost" onClick={() => notify('')}>Fechar</button>
           </ModalFoot>
         </Modal>
       )}

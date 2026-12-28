@@ -1,13 +1,24 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
-// Minimal surface exposed to the renderer: a marker so the app knows it's
-// running as a desktop build, plus the storage IPC calls used by
-// electronStorage.js. Everything else (nodeIntegration) stays off.
+const call = (op) => (...args) => ipcRenderer.invoke('mytable:files', op, ...args);
+
+// Minimal surface exposed to the renderer: file access confined to the data
+// folder, and a hook to save before the window closes.
 contextBridge.exposeInMainWorld('mytable', {
   isElectron: true,
-  storage: {
-    readAll: () => ipcRenderer.invoke('mytable:storage:readAll'),
-    writeAll: (state) => ipcRenderer.invoke('mytable:storage:writeAll', state),
-    deleteWorld: (worldId) => ipcRenderer.invoke('mytable:storage:deleteWorld', worldId),
+  files: {
+    readText: call('readText'),
+    readBytes: call('readBytes'),
+    write: call('write'),
+    list: call('list'),
+    remove: call('remove'),
+  },
+  // `save` resolves to true when everything is safely on disk.
+  onBeforeClose: (save) => {
+    ipcRenderer.on('mytable:before-close', async () => {
+      let ok = false;
+      try { ok = await save(); } catch { /* reported as not saved */ }
+      ipcRenderer.send('mytable:ready-to-close', ok);
+    });
   },
 });

@@ -33,3 +33,21 @@ export function mimeFromDataUrl(dataUrl) {
   const match = /^data:([^;]+);base64,/.exec(dataUrl);
   return match ? match[1] : '';
 }
+
+const MIME_BY_EXT = {
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+  webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp', svg: 'image/svg+xml',
+  pdf: 'application/pdf', txt: 'text/plain', md: 'text/markdown', csv: 'text/csv',
+  json: 'application/json', zip: 'application/zip',
+  mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', mp4: 'video/mp4', webm: 'video/webm',
+};
+
+export function mimeFromName(name) {
+  return MIME_BY_EXT[extFromName(name)] || 'application/octet-stream';
+}
+
+export const emptyEntities = () => Object.fromEntries(ENTITY_KEYS.map((k) => [k, []]));
+
+export const entitiesOfWorld = (state, worldId) => Object.fromEntries(
+  ENTITY_KEYS.map((k) => [k, (state[k] || []).filter((e) => e.worldId === worldId)])
+);

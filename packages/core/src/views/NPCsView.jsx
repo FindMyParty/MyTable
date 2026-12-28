@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../store';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
+import { AssetImage, fileInputHandler } from '../assets';
 
 const ALL_TAGS = ['aliado', 'vilão', 'neutro', 'inimigo', 'cultista', 'autoridade', 'comerciante', 'lore'];
 
@@ -14,7 +15,7 @@ function NPCCard({ npc, location, onClick, selected }) {
     <div className={`card clickable ${selected ? 'selected' : ''}`} onClick={onClick}>
       <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
         <div className="portrait" style={{ width: 44, height: 44, fontSize: '1.3rem', flexShrink: 0 }}>
-          {npc.portrait ? <img src={npc.portrait} style={{ width: '100%', height: '100%', borderRadius: 'var(--radius)' }} />
+          {npc.portrait ? <AssetImage assetRef={npc.portrait} style={{ width: '100%', height: '100%', borderRadius: 'var(--radius)' }} />
             : npc.isVillain ? '💀' : '👤'}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -211,14 +212,7 @@ function EditNPCModal({ npc, locations, regions, onSave, onClose }) {
     }));
   };
 
-  const handlePortraitUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => set('portrait', ev.target.result);
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
+  const handlePortraitUpload = fileInputHandler('portrait', (ref) => set('portrait', ref));
 
   const citiesInRegion = locations.filter((l) => l.regionId === selRegionId && isCityType(l));
   const standaloneInRegion = locations.filter((l) =>
@@ -313,7 +307,7 @@ function EditNPCModal({ npc, locations, regions, onSave, onClose }) {
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             {form.portrait ? (
               <>
-                <img src={form.portrait} style={{ width: 44, height: 44, borderRadius: 'var(--radius)', objectFit: 'cover' }} />
+                <AssetImage assetRef={form.portrait} style={{ width: 44, height: 44, borderRadius: 'var(--radius)', objectFit: 'cover' }} />
                 <label className="btn btn-ghost btn-sm" style={{ cursor: 'pointer' }}>
                   🔄 Trocar
                   <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handlePortraitUpload} />
