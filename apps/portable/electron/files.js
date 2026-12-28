@@ -28,14 +28,14 @@ export function createFileDriver(baseDir) {
     readText: (file) => fs.readFile(resolve(file), 'utf-8').catch(nullIfMissing),
     readBytes: (file) => fs.readFile(resolve(file)).catch(nullIfMissing),
 
-    // Written aside and renamed, so a crash or power cut mid-write leaves the
-    // previous version instead of a truncated file.
+    // Written aside, flushed and renamed, so a crash, a power cut or a USB
+    // stick pulled out mid-write leaves the previous version, not half a file.
     async write(file, data) {
       const target = resolve(file);
       const tmp = `${target}.${process.pid}-${counter++}${TMP_SUFFIX}`;
       await fs.mkdir(path.dirname(target), { recursive: true });
       try {
-        await fs.writeFile(tmp, data);
+        await fs.writeFile(tmp, data, { flush: true });
         await fs.rename(tmp, target);
       } catch (e) {
         await fs.rm(tmp, { force: true }).catch(() => {});

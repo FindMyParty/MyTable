@@ -29,7 +29,7 @@ Mapa interativo, fichas de personagens, NPCs, locais, combates e anotações de 
 |---|---|---|
 | Onde roda | No seu Windows, sem internet | Em qualquer navegador, inclusive no celular |
 | Conta | Não precisa | E-mail e senha, ou Google |
-| Onde ficam os dados | Na pasta `Documentos\MyTable` | Na nuvem, na sua conta |
+| Onde ficam os dados | No seu computador ou pen drive | Na nuvem, na sua conta |
 | Link para jogadores | Não | Sim |
 
 Um mundo pode ir de uma versão para a outra quando você quiser: [veja como](#-levar-um-mundo-de-uma-versão-para-a-outra).
@@ -67,10 +67,16 @@ Você organiza tudo por **mundo** (ou campanha) e alterna entre eles quando quis
 
 Baixe em **[Releases](https://github.com/FindMyParty/MyTable/releases)** a opção que preferir:
 
-- **`MyTable-Portable-Setup-x.y.z.exe`**: instala como um programa comum, com atalhos.
-- **`MyTable-Portable-x.y.z.exe`**: arquivo único, abre com dois cliques, sem instalar.
+| Arquivo | Como funciona | Onde guarda os mundos |
+|---|---|---|
+| `MyTable-Portable-Setup-x.y.z.exe` | Instala como um programa comum, com atalhos | `Documentos\MyTable` |
+| `MyTable-Portable-x.y.z.exe` | Abre com dois cliques, sem instalar | Pasta `MyTable` **ao lado do arquivo** |
 
-As duas usam a mesma pasta de dados, então dá para trocar de uma para a outra. Quem já usava o MyTable 0.5 pode instalar por cima: os mundos continuam lá.
+**Para usar em um pen drive**, copie o arquivo sem instalação para ele e abra dali. A pasta `MyTable` é criada ao lado, e nada fica no computador. Para mudar de lugar, leve o arquivo e a pasta juntos. Feche o MyTable antes de remover o pen drive.
+
+**Para passar os mundos da versão instalada para o pen drive** (ou o contrário), feche o MyTable e copie a pasta `MyTable` de um lugar para o outro.
+
+Quem já usava o MyTable 0.5 pode instalar por cima: os mundos continuam lá.
 
 > [!NOTE]
 > Os arquivos não têm assinatura digital, e o Windows pode mostrar o aviso "O Windows protegeu o computador". Para abrir, clique em **Mais informações → Executar assim mesmo**.
@@ -101,7 +107,7 @@ Vão junto mapas, retratos, anexos e vínculos. A importação cria uma **cópia
 
 ## 💾 Backup e reset
 
-- **Portable:** copiar a pasta `Documentos\MyTable` é o backup. Para começar do zero, feche o app e esvazie a pasta.
+- **Portable:** copiar a pasta `MyTable` é o backup. Ela fica em `Documentos` ou, na versão sem instalação, ao lado do arquivo. Para começar do zero, feche o app e esvazie a pasta.
 - **WEB:** em **👤 Conta → Exportar tudo**, baixe um `.zip` com todos os seus mundos. Para apagar tudo, use **Excluir conta** no mesmo menu.
 
 <br>

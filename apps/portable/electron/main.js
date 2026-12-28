@@ -2,16 +2,36 @@ import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createFileDriver } from './files.js';
+import { resolvePaths } from './paths.js';
 
-// Keep the 0.5.0 profile folder despite the new product name, so upgrades
-// don't start from an empty profile. It also makes the installed and the
-// no-install builds share one profile, which is what the single-instance lock
-// below is keyed on — both write to the same data folder.
-// MYTABLE_DATA_DIR redirects everything to a throwaway folder for tests.
-const testDir = process.env.MYTABLE_DATA_DIR;
-app.setPath('userData', testDir
-  ? path.join(testDir, 'profile')
-  : path.join(app.getPath('appData'), 'mytable'));
+const paths = resolvePaths({
+  env: process.env,
+  appData: app.getPath('appData'),
+  documents: app.getPath('documents'),
+  execPath: process.execPath,
+});
+// Programs started from here (the browser, for a web link) must not inherit
+// this: an installed MyTable started from one would take it for its own.
+for (const name of Object.keys(process.env)) if (name.startsWith('PORTABLE_EXECUTABLE_')) delete process.env[name];
+
+if (paths.portable) requireWritable(paths.profile);
+app.setPath('userData', paths.profile);
+if (paths.session) app.setPath('sessionData', paths.session);
+
+// Saving elsewhere would leave the user looking for their worlds later, so a
+// read-only place is reported instead.
+function requireWritable(dir) {
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const probe = path.join(dir, '.probe');
+    fs.writeFileSync(probe, '');
+    fs.rmSync(probe);
+  } catch {
+    dialog.showErrorBox('MyTable Portable', `Esta versão guarda os mundos ao lado do próprio arquivo, mas não é possível gravar em:\n\n${path.dirname(path.dirname(dir))}\n\nMova o MyTable para outra pasta ou para um pen drive sem proteção contra gravação.`);
+    app.exit(1);
+    process.exit(1);
+  }
+}
 
 // GUI apps on Windows have no console attached, so uncaught errors are
 // otherwise invisible to the user — mirror them to a plain text file next
@@ -24,10 +44,9 @@ function logToFile(...args) {
 process.on('uncaughtException', (err) => logToFile('uncaughtException', err));
 process.on('unhandledRejection', (err) => logToFile('unhandledRejection', err));
 
-// Fixed data folder — no picker, no permission grant, created on first
-// write. Same on-disk layout as the browser build's connected folder, so
-// "copy the folder" still works as a backup story (see CLAUDE.md).
-const baseDir = testDir ? path.join(testDir, 'data') : path.join(app.getPath('documents'), 'MyTable');
+// No picker, no permission grant, created on first write. Same on-disk layout
+// as the browser build's connected folder (see CLAUDE.md).
+const baseDir = paths.data;
 logToFile('baseDir =', baseDir);
 const files = createFileDriver(baseDir);
 
@@ -129,8 +148,8 @@ ipcMain.handle('mytable:files', async (_event, op, ...args) => {
   }
 });
 
-// Two instances (e.g. installed + no-install .exe) would overwrite each
-// other's changes in the shared data folder — focus the first one instead.
+// Two instances on the same data folder would overwrite each other's changes —
+// focus the first one instead.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {

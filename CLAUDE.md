@@ -42,7 +42,7 @@ packages/core/src/
   transfer/                  Exportar e importar .zip e pasta (formato v2; lê v1)
   components/  views/
 apps/portable/
-  electron/{main,preload,files}.js      Processo principal (empacotado com esbuild)
+  electron/{main,preload,files,paths}.js Processo principal (empacotado com esbuild)
   src/storage/                          Escolhe entre Electron, pasta conectada e localStorage
 apps/web/
   vercel.json                Rewrites, cache e CSP (o `vite preview` aplica os mesmos cabeçalhos)
@@ -92,7 +92,7 @@ O motor compara referências do estado (imutável) com o último estado salvo e 
 
 | Onde | Como |
 |---|---|
-| Electron | `Documentos\MyTable`, por IPC, com escrita atômica. Fechar a janela espera a gravação |
+| Electron | `Documentos\MyTable` (instalado) ou `MyTable\` ao lado do `.exe` sem instalação, que não deixa nada no computador (`electron/paths.js`). Por IPC, com escrita atômica. Fechar a janela espera a gravação |
 | Navegador (dev) | Pasta conectada (File System Access; handle no IndexedDB `mytable-fs`) ou, sem ela, `localStorage` |
 | WEB | Uma linha por entidade no Postgres, pela RPC `save_changes`. Carrega só o mundo ativo; ao voltar à aba, busca o que mudou em outro aparelho. Conflito: vale a última gravação por entidade |
 
