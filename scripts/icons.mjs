@@ -1,5 +1,6 @@
 // npm run icons — rebuilds every app icon from packages/core/icon.svg. The
 // results are committed, so this only runs again when the drawing changes.
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
@@ -44,3 +45,8 @@ save('apps/web/public/icon.svg', svg);
 // iOS rounds the corners itself and paints transparency black.
 save('apps/web/public/apple-touch-icon.png', await png(180, svg.replace(/ rx="\d+"/, '')));
 await browser.close();
+
+// Browsers keep a site's icon for as long as its address stays the same.
+const version = createHash('sha256').update(svg.replaceAll('\r\n', '\n')).digest('hex').slice(0, 8);
+const html = fs.readFileSync(path.join(root, 'apps/web/index.html'), 'utf-8');
+save('apps/web/index.html', html.replace(/(href="\/(?:icon\.svg|apple-touch-icon\.png))(?:\?v=\w+)?"/g, `$1?v=${version}"`));
