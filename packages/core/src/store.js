@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { ENTITY_KEYS } from './schema.js';
 import {
-  ENTITY_KEYS,
   isFsSupported, loadHandle, saveHandle, getPermissionState, requestPermission as requestFsPermission,
   readAllFromFs, writeAllToFs, deleteWorldFromFs, readWorldFolderFiles,
 } from './fsStorage';

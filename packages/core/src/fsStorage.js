@@ -23,10 +23,9 @@
 // when it's false.
 // ---------------------------------------------------------------------------
 
-export const ENTITY_KEYS = [
-  'regions', 'locations', 'players', 'npcs',
-  'encounters', 'notes', 'loreSections', 'loreEntries',
-];
+import {
+  ENTITY_KEYS, IMAGE_SPECS, FILE_REF_PREFIX, extFromMime, extFromName, mimeFromDataUrl,
+} from './schema.js';
 
 const DB_NAME = 'mytable-fs';
 const STORE_NAME = 'handles';
@@ -108,21 +107,6 @@ async function readJson(dirHandle, name) {
 // The localStorage fallback never goes through this — it keeps images
 // inline as base64, since it can't write separate files.
 // ---------------------------------------------------------------------------
-const FILE_REF_PREFIX = 'file:';
-
-// { entity array key → { field holding the image, filename prefix } }
-const IMAGE_SPECS = [
-  { arrayKey: 'regions', field: 'mapImage', prefix: 'region' },
-  { arrayKey: 'locations', field: 'mapImage', prefix: 'location' },
-  { arrayKey: 'npcs', field: 'portrait', prefix: 'npc' },
-  { arrayKey: 'players', field: 'portrait', prefix: 'player' },
-];
-
-function extFromMime(mime) {
-  const sub = (mime.split('/')[1] || 'img').split('+')[0];
-  return sub === 'jpeg' ? 'jpg' : sub;
-}
-
 function dataUrlToBytes(dataUrl) {
   const match = /^data:([^;]+);base64,([\s\S]*)$/.exec(dataUrl);
   if (!match) return null;
@@ -131,16 +115,6 @@ function dataUrlToBytes(dataUrl) {
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return { mime, bytes };
-}
-
-function mimeFromDataUrl(dataUrl) {
-  const match = /^data:([^;]+);base64,/.exec(dataUrl);
-  return match ? match[1] : '';
-}
-
-function extFromName(name) {
-  const match = /\.([a-zA-Z0-9]+)$/.exec(name || '');
-  return match ? match[1].toLowerCase() : '';
 }
 
 function bytesToDataUrl(file) {

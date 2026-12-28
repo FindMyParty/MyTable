@@ -1,7 +1,17 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
-const fs = require('fs');
-const path = require('path');
-const { createStorageBackend } = require('./storage');
+import { app, BrowserWindow, ipcMain } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createStorageBackend } from './storage.js';
+
+// Keep the 0.5.0 profile folder despite the new product name, so upgrades
+// don't start from an empty profile. It also makes the installed and the
+// no-install builds share one profile, which is what the single-instance lock
+// below is keyed on — both write to the same data folder.
+// MYTABLE_DATA_DIR redirects everything to a throwaway folder for tests.
+const testDir = process.env.MYTABLE_DATA_DIR;
+app.setPath('userData', testDir
+  ? path.join(testDir, 'profile')
+  : path.join(app.getPath('appData'), 'mytable'));
 
 // GUI apps on Windows have no console attached, so uncaught errors are
 // otherwise invisible to the user — mirror them to a plain text file next
@@ -17,12 +27,12 @@ process.on('unhandledRejection', (err) => logToFile('unhandledRejection', err));
 // Fixed data folder — no picker, no permission grant, created on first
 // write. Same on-disk layout as the browser build's connected folder, so
 // "copy the folder" still works as a backup story (see CLAUDE.md).
-const baseDir = path.join(app.getPath('documents'), 'MyTable');
+const baseDir = testDir ? path.join(testDir, 'data') : path.join(app.getPath('documents'), 'MyTable');
 logToFile('baseDir =', baseDir);
 const storage = createStorageBackend(baseDir);
 
 function createWindow() {
-  const preloadPath = path.join(__dirname, 'preload.js');
+  const preloadPath = path.join(__dirname, 'preload.cjs');
   logToFile('preload path =', preloadPath, 'exists =', fs.existsSync(preloadPath));
 
   const win = new BrowserWindow({
@@ -50,12 +60,12 @@ function createWindow() {
   });
 
   // Set MYTABLE_DEV_SERVER_URL to point at the Vite dev server for local
-  // development (see `npm run electron:dev`); otherwise load the built app.
+  // development (see `npm run dev:portable`); otherwise load the built app.
   const devServerUrl = process.env.MYTABLE_DEV_SERVER_URL;
   if (devServerUrl) {
     win.loadURL(devServerUrl);
   } else {
-    win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+    win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   }
 }
 
@@ -88,12 +98,25 @@ ipcMain.handle('mytable:storage:deleteWorld', async (_event, worldId) => {
   }
 });
 
-app.whenReady().then(() => {
-  createWindow();
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+// Two instances (e.g. installed + no-install .exe) would overwrite each
+// other's changes in the shared data folder — focus the first one instead.
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const [win] = BrowserWindow.getAllWindows();
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.focus();
   });
-});
+
+  app.whenReady().then(() => {
+    createWindow();
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    });
+  });
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

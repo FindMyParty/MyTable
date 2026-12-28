@@ -1,11 +1,11 @@
 # Dependencies
 node_modules/
-package-lock.json
 
 # Build output
 dist/
 dist-ssr/
 dist-electron/
+release/
 .vite/
 
 # Logs
@@ -19,12 +19,14 @@ pnpm-debug.log*
 .env
 .env.local
 .env.*.local
+!.env.example
 
 # Uploaded world maps (stored as base64 in localStorage, not needed in repo)
 public/maps/
 
 # Local data folder connected via File System Access API (per-world JSON files)
-storage/
+/storage/
+/apps/portable/storage/
 
 # Personal campaign files
 *.excalidraw

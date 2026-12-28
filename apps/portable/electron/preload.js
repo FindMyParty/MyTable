@@ -1,8 +1,8 @@
-const { contextBridge, ipcRenderer } = require('electron');
+import { contextBridge, ipcRenderer } from 'electron';
 
 // Minimal surface exposed to the renderer: a marker so the app knows it's
 // running as a desktop build, plus the storage IPC calls used by
-// src/electronStorage.js. Everything else (nodeIntegration) stays off.
+// electronStorage.js. Everything else (nodeIntegration) stays off.
 contextBridge.exposeInMainWorld('mytable', {
   isElectron: true,
   storage: {

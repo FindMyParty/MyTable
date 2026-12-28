@@ -7,6 +7,8 @@ export default defineConfig({
   // to the filesystem root instead of dist/ and fail to load.
   base: './',
   plugins: [react()],
+  resolve: { dedupe: ['react', 'react-dom'] },
+  build: { outDir: 'dist/renderer', emptyOutDir: true },
   server: {
     port: 5173,
     strictPort: true,

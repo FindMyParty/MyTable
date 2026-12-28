@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Node-side persistence backend for the Electron build.
 //
-// Mirrors the on-disk layout that ../src/fsStorage.js writes via the browser
+// Mirrors the on-disk layout that core's fsStorage.js writes via the browser
 // File System Access API (meta.json, worlds/<id>/{world,entities}.json,
 // worlds/<id>/images/, worlds/<id>/attachments/) but using Node's fs/promises
 // instead — so the same "copy the folder to back it up" story from
@@ -10,37 +10,11 @@
 // wired up in main.js.
 // ---------------------------------------------------------------------------
 
-const fs = require('fs/promises');
-const path = require('path');
-
-const ENTITY_KEYS = [
-  'regions', 'locations', 'players', 'npcs',
-  'encounters', 'notes', 'loreSections', 'loreEntries',
-];
-
-const IMAGE_SPECS = [
-  { arrayKey: 'regions', field: 'mapImage', prefix: 'region' },
-  { arrayKey: 'locations', field: 'mapImage', prefix: 'location' },
-  { arrayKey: 'npcs', field: 'portrait', prefix: 'npc' },
-  { arrayKey: 'players', field: 'portrait', prefix: 'player' },
-];
-
-const FILE_REF_PREFIX = 'file:';
-
-function extFromMime(mime) {
-  const sub = (mime.split('/')[1] || 'img').split('+')[0];
-  return sub === 'jpeg' ? 'jpg' : sub;
-}
-
-function extFromName(name) {
-  const match = /\.([a-zA-Z0-9]+)$/.exec(name || '');
-  return match ? match[1].toLowerCase() : '';
-}
-
-function mimeFromDataUrl(dataUrl) {
-  const match = /^data:([^;]+);base64,/.exec(dataUrl);
-  return match ? match[1] : '';
-}
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {
+  ENTITY_KEYS, IMAGE_SPECS, FILE_REF_PREFIX, extFromMime, extFromName, mimeFromDataUrl,
+} from '@mytable/core/schema';
 
 function dataUrlToBuffer(dataUrl) {
   const match = /^data:([^;]+);base64,([\s\S]*)$/.exec(dataUrl);
@@ -184,7 +158,7 @@ async function readWorldFolder(worldDir) {
 
 // baseDir is the fixed, always-available data folder (Documents\MyTable) —
 // no picker, no permission grant, created on first write if missing.
-function createStorageBackend(baseDir) {
+export function createStorageBackend(baseDir) {
   return {
     async readAll() {
       let meta = { activeWorldId: null, activeTab: 'map' };
@@ -262,5 +236,3 @@ function createStorageBackend(baseDir) {
     },
   };
 }
-
-module.exports = { createStorageBackend };

@@ -1,0 +1,194 @@
+{
+  "worlds": [
+    {
+      "id": "1700000000000-aaaaaaa",
+      "name": "Aldória",
+      "description": "Mundo de teste",
+      "mapImage": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "system": "agnostic"
+    },
+    {
+      "id": "1700000000001-bbbbbbb",
+      "name": "Vazio",
+      "description": "",
+      "mapImage": "",
+      "system": "agnostic"
+    }
+  ],
+  "regions": [
+    {
+      "id": "1700000000010-region1",
+      "worldId": "1700000000000-aaaaaaa",
+      "name": "Norte",
+      "description": "",
+      "color": "#4a6a9a",
+      "mapImage": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    }
+  ],
+  "locations": [
+    {
+      "id": "1700000000020-city001",
+      "worldId": "1700000000000-aaaaaaa",
+      "regionId": "1700000000010-region1",
+      "name": "Porto",
+      "type": "cidade",
+      "mapX": 10,
+      "mapY": 20,
+      "npcIds": [
+        "1700000000030-npc0001"
+      ],
+      "mapImage": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "pointsOfInterest": [
+        {
+          "id": "1700000000021-poi0001",
+          "name": "Taverna"
+        }
+      ]
+    },
+    {
+      "id": "1700000000022-tavern1",
+      "worldId": "1700000000000-aaaaaaa",
+      "regionId": "1700000000010-region1",
+      "cityId": "1700000000020-city001",
+      "name": "Javali",
+      "type": "taverna",
+      "npcIds": [],
+      "mapImage": "",
+      "pointsOfInterest": []
+    }
+  ],
+  "npcs": [
+    {
+      "id": "1700000000030-npc0001",
+      "worldId": "1700000000000-aaaaaaa",
+      "name": "Brom",
+      "locationId": "1700000000022-tavern1",
+      "tags": [
+        "aliado"
+      ],
+      "portrait": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiLz4=",
+      "isVillain": true,
+      "notes": "segredo do mestre"
+    }
+  ],
+  "players": [
+    {
+      "id": "1700000000040-player1",
+      "worldId": "1700000000000-aaaaaaa",
+      "name": "Lia",
+      "hp": {
+        "current": 7,
+        "max": 10,
+        "temp": 0
+      },
+      "ac": 14,
+      "portrait": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "active": true
+    }
+  ],
+  "encounters": [
+    {
+      "id": "1700000000050-enc0001",
+      "worldId": "1700000000000-aaaaaaa",
+      "name": "Emboscada",
+      "locationId": "1700000000020-city001",
+      "status": "active",
+      "round": 2,
+      "currentTurnIndex": 0,
+      "combatants": [
+        {
+          "id": "1700000000051-comb001",
+          "name": "Brom",
+          "type": "npc",
+          "initiative": 12,
+          "hp": {
+            "current": 5,
+            "max": 9,
+            "temp": 0
+          },
+          "conditions": [],
+          "defeated": false
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "1700000000060-note001",
+      "worldId": "1700000000000-aaaaaaa",
+      "title": "Sessão 1",
+      "content": "Chegada a Porto",
+      "category": "session",
+      "pinned": false,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "linkedLocationIds": [
+        "1700000000020-city001"
+      ],
+      "linkedNpcIds": [
+        "1700000000030-npc0001"
+      ],
+      "linkedPlayerIds": [
+        "1700000000040-player1"
+      ],
+      "attachments": [
+        {
+          "id": "1700000000061-att0001",
+          "name": "mapa.png",
+          "mime": "image/png",
+          "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        },
+        {
+          "id": "1700000000062-att0002",
+          "name": "regras.pdf",
+          "mime": "application/pdf",
+          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJWZpeHR1cmUK"
+        },
+        {
+          "id": "1700000000063-att0003",
+          "name": "leia.txt",
+          "mime": "text/plain",
+          "dataUrl": "data:text/plain;base64,b2zDoSBtdW5kbw=="
+        }
+      ]
+    }
+  ],
+  "loreSections": [
+    {
+      "id": "1700000000070-sect001",
+      "worldId": "1700000000000-aaaaaaa",
+      "parentId": null,
+      "name": "Deuses",
+      "description": ""
+    },
+    {
+      "id": "1700000000071-sect002",
+      "worldId": "1700000000000-aaaaaaa",
+      "parentId": "1700000000070-sect001",
+      "name": "Antigos",
+      "description": ""
+    }
+  ],
+  "loreEntries": [
+    {
+      "id": "1700000000080-entry01",
+      "worldId": "1700000000000-aaaaaaa",
+      "sectionId": "1700000000071-sect002",
+      "title": "Aurel",
+      "content": "",
+      "tags": [],
+      "locationIds": [
+        "1700000000020-city001"
+      ],
+      "npcIds": [
+        "1700000000030-npc0001"
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "activeWorldId": "1700000000000-aaaaaaa",
+  "activeTab": "notes"
+}
