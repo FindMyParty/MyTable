@@ -1,8 +1,9 @@
 import { useStore } from '../store';
 import { useState, useRef, useEffect } from 'react';
 import { Modal, ModalBody, ModalFoot } from './Modal';
+import { NoticeDialog } from './NoticeDialog';
 import { exportAllWorlds, exportWorld, importFromDriver, importFromZip } from '../transfer';
-import { getPersistence, notify, useNotice, useSaveStatus } from '../services';
+import { getPersistence, notify, useSaveStatus } from '../services';
 
 const NAV_ITEMS = [
   { id: 'map',        icon: '🗺️',  label: 'Mapas' },
@@ -67,7 +68,6 @@ export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
   // Import
   const importInputRef = useRef(null);
   const [isImporting, setIsImporting] = useState(false);
-  const notice = useNotice((s) => s.message);
 
   // Export
   const [isExporting, setIsExporting] = useState(false);
@@ -344,17 +344,7 @@ export function Layout({ children, headerExtra, worldMenuExtra, pickFolder }) {
         </Modal>
       )}
 
-      {/* ── Modal: Aviso ─────────────────────────────────────────────── */}
-      {notice && (
-        <Modal title="Aviso" onClose={() => notify('')} size="sm">
-          <ModalBody>
-            <p style={{ color: 'var(--crimson-lt)', lineHeight: 1.7 }}>{notice}</p>
-          </ModalBody>
-          <ModalFoot>
-            <button className="btn btn-ghost" onClick={() => notify('')}>Fechar</button>
-          </ModalFoot>
-        </Modal>
-      )}
+      <NoticeDialog />
     </div>
   );
 }

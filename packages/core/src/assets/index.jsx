@@ -105,3 +105,29 @@ export function AttachmentLink({ attachment, children, style }) {
     </>
   );
 }
+
+export function AttachmentGrid({ attachments }) {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+      {attachments.map((att) => (
+        <AttachmentLink
+          key={att.id}
+          attachment={att}
+          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', width: 84, textDecoration: 'none' }}
+        >
+          {isImageAttachment(att) ? (
+            <AssetImage assetRef={att.dataUrl} style={{ width: 84, height: 84, objectFit: 'cover', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }} />
+          ) : (
+            <div style={{
+              width: 84, height: 84, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: '2rem', borderRadius: 'var(--radius)', border: '1px solid var(--border)', background: 'var(--bg-dark)',
+            }}>📄</div>
+          )}
+          <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', maxWidth: 84, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {att.name}
+          </span>
+        </AttachmentLink>
+      ))}
+    </div>
+  );
+}

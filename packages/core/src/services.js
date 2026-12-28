@@ -38,6 +38,9 @@ export function configure({ adapter, assets: assetBackend, saveDelay }) {
   return persistence;
 }
 
+// For read-only pages, which have files to show but nothing to save.
+export const configureAssets = (assetBackend) => { assets = assetBackend; };
+
 export function getAssets() {
   if (!assets) throw new Error('configure() must run before the app renders.');
   return assets;

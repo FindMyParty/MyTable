@@ -1,11 +1,9 @@
 import { AuthClient } from '@supabase/auth-js';
 import { PostgrestClient } from '@supabase/postgrest-js';
+import { ApiError, OFFLINE, key, post, url } from './http.js';
 
 // Login and database only. The full supabase-js client also carries realtime
 // and storage, which would double the download of the login page for nothing.
-
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_KEY;
 
 const auth = new AuthClient({
   url: `${url}/auth/v1`,
@@ -33,35 +31,9 @@ export const supabase = {
   rpc: (name, args) => rest.rpc(name, args),
 };
 
-export class ApiError extends Error {
-  constructor(message, { status, code } = {}) {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
-}
-
-const OFFLINE = 'Sem conexão com o servidor. Verifique sua internet.';
-
 export async function callFunction(name, body) {
   const { data } = await auth.getSession();
-  let res;
-  try {
-    res = await fetch(`${url}/functions/v1/${name}`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        apikey: key,
-        ...(data.session && { authorization: `Bearer ${data.session.access_token}` }),
-      },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    throw new ApiError(OFFLINE, { status: 0 });
-  }
-  const out = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(out.message || 'O servidor não respondeu como esperado.', { status: res.status, code: out.code });
-  return out;
+  return post(`/functions/v1/${name}`, body, data.session?.access_token);
 }
 
 // Unwraps a PostgREST response, turning failures into readable errors.

@@ -8,6 +8,7 @@
   ],
   "exports": {
     ".": "./src/index.js",
+    "./viewer": "./src/viewer.js",
     "./schema": "./src/schema.js",
     "./styles.css": "./src/index.css"
   },

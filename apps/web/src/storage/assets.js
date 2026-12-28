@@ -1,4 +1,4 @@
-import { extFromMime, extFromName, mimeFromName } from '@mytable/core';
+import { extFromMime, extFromName, mimeFromName } from '@mytable/core/schema';
 import { compressImage, isCompressible } from './compress.js';
 
 // ---------------------------------------------------------------------------

@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useStore } from '../store';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
 import { PanelLayout } from '../components/PanelLayout';
-import { AssetImage, AttachmentLink, fileInputHandler, isImageAttachment } from '../assets';
+import { AssetImage, AttachmentGrid, AttachmentLink, fileInputHandler, isImageAttachment } from '../assets';
+import { RichText } from '../components/RichText';
 
 const CATEGORIES = [
   { id: 'world',    label: 'Mundo',   icon: '🌍' },
@@ -267,25 +268,6 @@ function LinkedChips({ icon, items, onGo }) {
 }
 
 function NotePreview({ note, worldLocations, worldNpcs, worldPlayers, onGoToLocation, onGoToNPC, onGoToPlayer }) {
-  // Simple markdown-like rendering
-  const renderContent = (text) => {
-    if (!text) return null;
-    return text.split('\n').map((line, i) => {
-      if (line.startsWith('# ')) return <h2 key={i} style={{ fontFamily: 'var(--font-head)', color: 'var(--gold)', marginBottom: '8px', marginTop: '16px' }}>{line.slice(2)}</h2>;
-      if (line.startsWith('## ')) return <h3 key={i} style={{ fontFamily: 'var(--font-head)', color: 'var(--gold-dim)', marginBottom: '6px', marginTop: '12px', fontSize: '1rem' }}>{line.slice(3)}</h3>;
-      if (line.startsWith('- ') || line.startsWith('• ')) return <li key={i} style={{ marginLeft: '16px', marginBottom: '2px', color: 'var(--text)' }}>{line.slice(2)}</li>;
-      if (line.startsWith('**') && line.endsWith('**')) return <p key={i} style={{ fontWeight: 600, color: 'var(--gold)', marginBottom: '4px' }}>{line.slice(2, -2)}</p>;
-      if (!line.trim()) return <br key={i} />;
-      // Inline bold
-      const parts = line.split(/\*\*(.*?)\*\*/g);
-      return (
-        <p key={i} style={{ marginBottom: '4px', color: 'var(--text)', lineHeight: 1.7 }}>
-          {parts.map((part, j) => j % 2 === 1 ? <strong key={j} style={{ color: 'var(--gold)' }}>{part}</strong> : part)}
-        </p>
-      );
-    });
-  };
-
   const cat = CATEGORIES.find((c) => c.id === note.category);
 
   const linkedLocations = worldLocations.filter((l) => note.linkedLocationIds?.includes(l.id));
@@ -310,7 +292,7 @@ function NotePreview({ note, worldLocations, worldNpcs, worldPlayers, onGoToLoca
           </div>
         </div>
         <div style={{ fontFamily: 'var(--font-body)', fontSize: '1rem', lineHeight: 1.8 }}>
-          {renderContent(note.content)}
+          <RichText text={note.content} />
         </div>
 
         {hasLinks && (
@@ -326,27 +308,7 @@ function NotePreview({ note, worldLocations, worldNpcs, worldPlayers, onGoToLoca
             <div style={{ fontSize: '0.72rem', color: 'var(--text-faint)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               📎 Anexos ({attachments.length})
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-              {attachments.map((att) => (
-                <AttachmentLink
-                  key={att.id}
-                  attachment={att}
-                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', width: 84, textDecoration: 'none' }}
-                >
-                  {isImageAttachment(att) ? (
-                    <AssetImage assetRef={att.dataUrl} style={{ width: 84, height: 84, objectFit: 'cover', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }} />
-                  ) : (
-                    <div style={{
-                      width: 84, height: 84, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: '2rem', borderRadius: 'var(--radius)', border: '1px solid var(--border)', background: 'var(--bg-dark)',
-                    }}>📄</div>
-                  )}
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', maxWidth: 84, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {att.name}
-                  </span>
-                </AttachmentLink>
-              ))}
-            </div>
+            <AttachmentGrid attachments={attachments} />
           </div>
         )}
       </div>

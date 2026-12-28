@@ -5,24 +5,7 @@ import { MapPicker } from '../components/MapPicker';
 import { Modal, ModalBody, ModalFoot } from '../components/Modal';
 import { PanelLayout } from '../components/PanelLayout';
 import { AssetImage, fileInputHandler } from '../assets';
-
-const TYPE_ICONS = {
-  cidade: '🏙️', vila: '🏘️', floresta: '🌲', montanha: '⛰️',
-  dungeon: '☠️', fenomeno: '⚡', fortaleza: '🏰', ilha: '🏝️',
-  rota: '⚓', instituicao: '🏛️', outro: '📍',
-  taverna: '🍺', loja: '🛒', casa: '🏠', acampamento: '⛺',
-  caverna: '🕳️', base: '🚩', dormitorio: '🛏️', banheiro: '🛁',
-};
-
-const TYPE_LABELS = {
-  cidade: 'Cidade', vila: 'Vila', floresta: 'Floresta', montanha: 'Montanha',
-  dungeon: 'Dungeon', fenomeno: 'Fenômeno', fortaleza: 'Fortaleza', ilha: 'Ilha',
-  rota: 'Rota', instituicao: 'Instituição', outro: 'Outro',
-  taverna: 'Taverna', loja: 'Loja', casa: 'Casa', acampamento: 'Acampamento',
-  caverna: 'Caverna', base: 'Base', dormitorio: 'Dormitório', banheiro: 'Casa de banho',
-};
-
-const LOCATION_TYPES = Object.keys(TYPE_ICONS);
+import { LOCATION_TYPES, TYPE_ICONS, TYPE_LABELS } from '../components/locationTypes';
 
 // ── Accordion leaf row (individual location) ─────────────────────────────────
 function LocationRow({ loc, selectedId, onSelect }) {
