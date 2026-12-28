@@ -10,14 +10,21 @@
     "node": ">=22"
   },
   "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev:web": "node scripts/dev-web.mjs",
     "dev:portable": "npm run dev -w @mytable/portable",
     "dev:portable:browser": "npm run dev:browser -w @mytable/portable",
+    "build:web": "npm run build -w @mytable/web",
     "build:portable": "npm run dist -w @mytable/portable",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:db": "vitest run --config vitest.db.config.js",
+    "test:e2e": "playwright test",
+    "db:reset": "node scripts/db-reset.mjs",
+    "db:stop": "supabase stop"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "supabase": "^3.8.0",
     "vitest": "^3.2.4"
   }
 }

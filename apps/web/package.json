@@ -1,0 +1,22 @@
+{
+  "name": "@mytable/web",
+  "version": "0.6.0",
+  "description": "MyTable WEB — gestão de mesa de RPG com login e dados na nuvem",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 5174 --strictPort"
+  },
+  "dependencies": {
+    "@mytable/core": "*",
+    "@supabase/supabase-js": "^2.58.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.2"
+  }
+}

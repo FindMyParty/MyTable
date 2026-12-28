@@ -12,6 +12,8 @@ import { ENTITY_KEYS } from '../schema.js';
 //   load()              → { state, loadedWorldIds? }  omit loadedWorldIds when
 //                          every world comes fully loaded
 //   loadWorld(id)       → { [entityKey]: entity[] }    only for lazy adapters
+//   refresh()           → { worlds, removedWorldIds, upserts, deletes } changed
+//                          elsewhere since last seen; optional
 //   save(changes, state) persists the changes below; must throw on failure
 //
 // changes:
@@ -133,14 +135,26 @@ export function createPersistence({ store, adapter, delay = 300, maxRetryDelay =
   }
 
   // Saves everything pending now. Resolves to false when it could not be saved.
-  // Never runs two saves at once: a call during a save joins it, and the loop
-  // above picks up whatever changed meanwhile.
+  // Never runs two saves at once: a call during a save waits for it.
   function flush() {
     clearTimeout(timer);
-    if (running) return running;
+    if (running) return running.then(() => flush());
     if (isEmpty(pending())) return Promise.resolve(true);
     running = run().finally(() => { running = null; });
     return running;
+  }
+
+  // Pulls what changed elsewhere (another tab or device). Shares the lock with
+  // saving: an answer fetched before a save must not be applied after it.
+  async function sync() {
+    if (!adapter.refresh || stopped || !(await flush())) return;
+    if (running) return;
+    running = adapter.refresh()
+      .then((remote) => { if (!stopped) applyRemote(remote); return true; })
+      .catch((e) => { console.warn('[MyTable] Refresh failed:', e); return false; })
+      .finally(() => { running = null; });
+    await running;
+    if (!isEmpty(pending())) schedule(delay);
   }
 
   // Merges data that came from the backend. Anything with unsaved local edits
@@ -237,7 +251,7 @@ export function createPersistence({ store, adapter, delay = 300, maxRetryDelay =
   }
 
   return {
-    start, stop, load, flush, applyRemote, ensureWorldLoaded, hasPendingChanges,
+    start, stop, load, flush, sync, applyRemote, ensureWorldLoaded, hasPendingChanges,
     isWorldLoaded: (id) => !loadedWorlds || loadedWorlds.has(id),
     // Hands every record in memory to the adapter, e.g. to seed a new backend.
     saveAll: () => {

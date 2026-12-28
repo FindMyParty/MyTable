@@ -1,27 +1,29 @@
+import { Suspense, lazy, useEffect } from 'react';
 import { useStore } from './store';
 import { getPersistence, useSaveStatus } from './services';
 import { Layout } from './components/Layout';
-import { MapView } from './views/MapView';
-import { PlayersView } from './views/PlayersView';
-import { NPCsView } from './views/NPCsView';
-import { LocationsView } from './views/LocationsView';
-import { EncountersView } from './views/EncountersView';
-import { NotesView } from './views/NotesView';
-import { LoreView } from './views/LoreView';
+
+// Each tab is its own chunk; once the first is on screen the others are
+// fetched in the background, so switching tabs doesn't wait for the network.
+const loaders = {
+  map: () => import('./views/MapView').then((m) => ({ default: m.MapView })),
+  players: () => import('./views/PlayersView').then((m) => ({ default: m.PlayersView })),
+  npcs: () => import('./views/NPCsView').then((m) => ({ default: m.NPCsView })),
+  locations: () => import('./views/LocationsView').then((m) => ({ default: m.LocationsView })),
+  encounters: () => import('./views/EncountersView').then((m) => ({ default: m.EncountersView })),
+  notes: () => import('./views/NotesView').then((m) => ({ default: m.NotesView })),
+  lore: () => import('./views/LoreView').then((m) => ({ default: m.LoreView })),
+};
+const views = Object.fromEntries(Object.entries(loaders).map(([tab, load]) => [tab, lazy(load)]));
 
 function ActiveView() {
   const activeTab = useStore((s) => s.activeTab);
-
-  switch (activeTab) {
-    case 'map':       return <MapView />;
-    case 'players':   return <PlayersView />;
-    case 'npcs':      return <NPCsView />;
-    case 'locations': return <LocationsView />;
-    case 'encounters':return <EncountersView />;
-    case 'notes':     return <NotesView />;
-    case 'lore':      return <LoreView />;
-    default:          return <MapView />;
-  }
+  const View = views[activeTab] || views.map;
+  useEffect(() => {
+    const t = setTimeout(() => Object.values(loaders).forEach((load) => load().catch(() => {})), 1500);
+    return () => clearTimeout(t);
+  }, []);
+  return <Suspense fallback={null}><View /></Suspense>;
 }
 
 function NoWorldScreen() {
