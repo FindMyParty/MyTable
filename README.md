@@ -144,7 +144,5 @@ Antes de `test:e2e`, rode `npm run build -w @mytable/portable` e feche o `dev:we
 <br>
 
 <div align="center">
-
 Feito com 🤖 + 🎲
-
 </div>
