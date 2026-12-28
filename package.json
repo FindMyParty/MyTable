@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@supabase/supabase-js": "^2.121.0",
     "supabase": "^3.8.0",
     "vitest": "^3.2.4"
   }
